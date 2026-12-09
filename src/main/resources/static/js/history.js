@@ -117,10 +117,12 @@ const weekdayShort = new Intl.DateTimeFormat('fr-FR', {weekday: 'short'});
 function render(meals, period) {
     const byDay = groupByDay(meals);
     const total = meals.reduce((sum, m) => sum + m.calories, 0);
-    $('#period-summary').textContent = meals.length
-        ? `${meals.length} repas · ${kcal(total)}` + (mode === 'day' ? ''
-            : ` · ${kcal(Math.round(total / byDay.size))} par jour renseigné en moyenne`)
-        : '';
+    const stat = (value, label) => el('span', {class: 'period-nav__stat'}, el('strong', {text: value}), ` ${label}`);
+    $('#period-summary').replaceChildren(...(meals.length ? [
+        stat(String(meals.length), 'repas'),
+        stat(kcal(total), 'au total'),
+        mode === 'day' ? null : stat(kcal(Math.round(total / byDay.size)), 'par jour renseigné en moyenne'),
+    ] : []).filter(Boolean));
 
     const container = $('#history-groups');
     if (mode === 'day') {
@@ -256,7 +258,7 @@ function thumbs(items, day) {
 function thumb(meal) {
     return el('button', {
         type: 'button', class: 'cal-thumb', dataset: {mealId: meal.id},
-        title: `${time.format(new Date(meal.uploadedAt))} · ${meal.dishName} · ${int(meal.calories)} kcal`,
+        title: `${meal.dishName}\n${time.format(new Date(meal.uploadedAt))}, ${int(meal.calories)} kcal`,
         'aria-label': `${meal.dishName}, ${int(meal.calories)} kcal, ${formatDateTime(meal.uploadedAt)}`,
         onClick: () => open(meal.id),
     }, el('img', {src: meal.imageUrl, alt: '', loading: 'lazy'}));

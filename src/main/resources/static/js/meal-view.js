@@ -30,26 +30,29 @@ export const shownMealId = () => Number(panel().dataset.mealId) || null;
 function renderMeal(meal) {
     const current = meal.current;
     return el('article', {class: 'meal'},
-        el('div', {class: 'meal__head'},
-            el('img', {class: 'meal__photo', src: meal.imageUrl, alt: `Photo : ${meal.dishName}`}),
-            el('div', {class: 'meal__summary'},
-                el('p', {class: 'muted small', text: formatDateTime(meal.uploadedAt)}),
-                el('h2', {class: 'meal__name', text: meal.dishName}),
-                el('p', {class: 'hero-figure'}, int(meal.calories), el('span', {class: 'hero-figure__unit', text: ' kcal'})),
-                el('div', {class: 'badges'},
-                    current.source === 'USER_CORRECTION'
-                        ? el('span', {class: 'badge', text: 'Corrigé à la main'})
-                        : el('span', {class: 'badge', text: CONFIDENCE_LABELS[current.confidence] ?? 'Analyse IA'}),
-                    meal.analyses.length > 1
-                        ? el('span', {class: 'badge', text: `${meal.analyses.length} analyses`}) : null))),
-        calorieNote(current),
-        current.userHint ? el('p', {class: 'note'}, el('strong', {text: 'Votre indication : '}), current.userHint) : null,
-        macroBar(meal),
-        ingredientsTable(current.ingredients),
-        current.healthTip ? el('aside', {class: 'tip'},
-            el('span', {class: 'tip__icon', 'aria-hidden': 'true', text: '💡'}),
-            el('p', {}, el('strong', {text: 'Conseil : '}), current.healthTip)) : null,
-        mealActions(meal));
+        el('button', {type: 'button', class: 'button button--small meal__close', text: 'Fermer', onClick: () => closeMeal()}),
+        el('div', {class: 'meal__main'},
+            el('div', {class: 'meal__head'},
+                el('img', {class: 'meal__photo', src: meal.imageUrl, alt: `Photo : ${meal.dishName}`}),
+                el('div', {class: 'meal__summary'},
+                    el('p', {class: 'muted small', text: formatDateTime(meal.uploadedAt)}),
+                    el('h2', {class: 'meal__name', text: meal.dishName}),
+                    el('p', {class: 'hero-figure'}, int(meal.calories), el('span', {class: 'hero-figure__unit', text: ' kcal'})),
+                    el('div', {class: 'badges'},
+                        current.source === 'USER_CORRECTION'
+                            ? el('span', {class: 'badge', text: 'Corrigé à la main'})
+                            : el('span', {class: 'badge', text: CONFIDENCE_LABELS[current.confidence] ?? 'Analyse IA'}),
+                        meal.analyses.length > 1
+                            ? el('span', {class: 'badge', text: `${meal.analyses.length} analyses`}) : null))),
+            calorieNote(current),
+            current.userHint ? el('p', {class: 'note'}, el('strong', {text: 'Votre indication : '}), current.userHint) : null,
+            macroBar(meal),
+            current.healthTip ? el('aside', {class: 'tip'},
+                el('strong', {class: 'tip__label', text: 'Conseil'}),
+                el('p', {text: current.healthTip})) : null),
+        el('div', {class: 'meal__side'},
+            ingredientsTable(current.ingredients),
+            mealActions(meal)));
 }
 
 function calorieNote(analysis) {

@@ -115,18 +115,19 @@ async function remove(meal, status) {
     }
 }
 
-const SOURCE_LABELS = {AI: 'Analyse IA', USER_CORRECTION: 'Correction manuelle'};
+const SOURCE_LABELS = {AI: 'analyse IA', USER_CORRECTION: 'correction manuelle'};
 
 function timeline(meal) {
     if (meal.analyses.length < 2) return null;
     const items = [...meal.analyses].reverse().map((a, index) => el('li', {class: index === 0 ? 'timeline__item timeline__item--current' : 'timeline__item'},
         el('div', {class: 'timeline__head'},
-            el('strong', {text: `#${a.attempt} · ${SOURCE_LABELS[a.source]}`}),
+            el('strong', {text: `Version ${a.attempt} : ${SOURCE_LABELS[a.source]}`}),
             index === 0 ? el('span', {class: 'badge', text: 'Actuelle'}) : null,
             el('span', {class: 'muted small', text: formatDateTime(a.createdAt)})),
-        el('p', {}, el('span', {text: a.dishName}), ' — ', el('strong', {text: `${int(a.calories)} kcal`}),
-            el('span', {class: 'muted', text: ` · G ${grams(a.carbsG)} · P ${grams(a.proteinG)} · L ${grams(a.fatG)}`})),
-        a.userHint ? el('p', {class: 'timeline__hint muted'}, '« ', a.userHint, ' »') : null));
+        el('p', {}, el('span', {text: a.dishName}), ', ', el('strong', {text: `${int(a.calories)} kcal`})),
+        el('p', {class: 'muted small',
+            text: `glucides ${grams(a.carbsG)}, protéines ${grams(a.proteinG)}, lipides ${grams(a.fatG)}`}),
+        a.userHint ? el('p', {class: 'timeline__hint muted'}, '«\u00a0', a.userHint, '\u00a0»') : null));
     return el('details', {class: 'timeline-wrap', open: true},
         el('summary', {text: `Historique des analyses (${meal.analyses.length})`}),
         el('ol', {class: 'timeline', reversed: true}, items));

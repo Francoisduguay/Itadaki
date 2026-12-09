@@ -31,7 +31,7 @@ async function load() {
         renderTiles(data);
         renderChart(data);
         renderTable(data);
-        $('#chart-subtitle').textContent = `${formatDayShort(data.from)} – ${formatDayShort(data.to)} · objectif ${kcal(data.dailyCalorieGoal)}`;
+        $('#chart-subtitle').textContent = `du ${formatDayShort(data.from)} au ${formatDayShort(data.to)}, objectif ${kcal(data.dailyCalorieGoal)} par jour`;
     } catch (error) {
         $('#tiles').replaceChildren(el('p', {class: 'muted', text: error.message}));
     } finally {
@@ -57,18 +57,18 @@ function renderTiles({days: list, dailyCalorieGoal: goal}) {
         el('div', {class: `meter__fill${over > 0 ? ' meter__fill--over' : ''}`, style: `width:${Math.min(100, ratio * 100)}%`}));
 
     $('#tiles').replaceChildren(
-        tile("Aujourd'hui", kcal(today.calories), [
+        tile("Aujourd'hui", int(today.calories), 'kcal', [
             meter,
             over > 0
                 ? el('span', {class: 'tile__status'}, el('span', {'aria-hidden': 'true', text: '▲ '}), `Objectif dépassé de ${kcal(over)}`)
                 : el('span', {class: 'muted small', text: `Reste ${kcal(goal - today.calories)} sur ${kcal(goal)}`}),
         ]),
-        tile('Moyenne par jour', kcal(Math.round(average)), [
+        tile('Moyenne par jour', int(Math.round(average)), 'kcal', [
             el('span', {class: 'muted small', text: tracked.length
                 ? `sur ${tracked.length} jour${tracked.length > 1 ? 's' : ''} renseigné${tracked.length > 1 ? 's' : ''}`
                 : 'aucun repas sur la période'}),
         ]),
-        tile('Repas analysés', int(meals), [
+        tile('Repas analysés', int(meals), null, [
             el('span', {class: 'muted small', text: `sur les ${list.length} derniers jours`}),
         ]),
         el('div', {class: 'tile tile--wide'},
@@ -77,10 +77,10 @@ function renderTiles({days: list, dailyCalorieGoal: goal}) {
     );
 }
 
-function tile(label, value, extra) {
+function tile(label, value, unit, extra) {
     return el('div', {class: 'tile'},
         el('span', {class: 'tile__label', text: label}),
-        el('span', {class: 'tile__value', text: value}),
+        el('span', {class: 'tile__value'}, value, unit ? el('span', {class: 'tile__unit', text: ` ${unit}`}) : null),
         ...extra);
 }
 

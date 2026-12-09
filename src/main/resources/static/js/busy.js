@@ -24,6 +24,6 @@ export function startBusy(statusNode, message) {
 export function showError(statusNode, message) {
     statusNode.className = 'status status--error';
     statusNode.setAttribute('role', 'alert');
-    statusNode.replaceChildren(el('span', {'aria-hidden': 'true', text: '⚠️'}), el('span', {text: message}));
+    statusNode.replaceChildren(el('span', {text: message}));
     statusNode.hidden = false;
 }
