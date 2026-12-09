@@ -18,7 +18,12 @@
 		<license/>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<name>Francois Duguay</name>
+		</developer>
+		<developer>
+			<name>Jesy Crouvisier</name>
+		</developer>
 	</developers>
 	<scm>
 		<connection/>

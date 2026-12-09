@@ -7,6 +7,24 @@ valeurs à la main, et suivre l'évolution de sa consommation.
 
 ![Itadaki : tableau de bord, analyse d'un plat et historique](docs/screenshot.png)
 
+## Vision
+
+Suivre son alimentation est fastidieux : il faut peser, chercher chaque aliment dans une base, saisir les
+quantités, et la plupart des gens abandonnent au bout de quelques jours. Itadaki part d'un geste qu'on fait
+déjà, photographier son assiette, et laisse l'IA faire la saisie.
+
+- **Pour qui** : quelqu'un qui veut mieux manger, perdre ou prendre du poids, sans devenir expert en nutrition
+  ni passer cinq minutes à chaque repas.
+- **Ce qu'on vise** : aller de « compter » à « comprendre », puis à « changer ses habitudes ». La photo donne
+  une estimation en un geste ; le tableau de bord et l'historique montrent les tendances (une semaine trop
+  riche en lipides, des journées loin de l'objectif) ; les conseils aident à corriger le tir.
+- **La correction au centre** : une estimation à partir d'une photo reste approximative (portion cachée,
+  sauce, huile de cuisson). Plutôt que de prétendre à une précision qu'elle n'a pas, l'application rend
+  l'erreur facile à signaler : on explique en une phrase ce qui ne va pas et l'IA recommence en tenant compte
+  de la remarque. Chaque analyse reste visible, et l'utilisateur garde le dernier mot.
+- **Local d'abord** : le modèle tourne sur la machine avec Ollama, les photos de repas ne quittent pas
+  l'ordinateur.
+
 ## Fonctionnalités
 
 - **Analyse d'une photo** : nom du plat, ingrédients avec leur poids estimé, glucides / protéines / lipides,
@@ -221,6 +239,24 @@ l'abstraction `ChatClient` de Spring AI et n'a pas besoin de changer.
 - Sur processeur, une analyse prend environ une minute ; une carte graphique ou une API d'IA la rendrait
   quasi instantanée.
 - Application mono-utilisateur, sans authentification.
+
+## Feuille de route
+
+Ce que le POC deviendrait pour une première version :
+
+| Étape | Contenu |
+|---|---|
+| Fiabiliser l'estimation | Ancrer les macros dans une base nutritionnelle (table [Ciqual](https://ciqual.anses.fr/) de l'Anses, Open Food Facts) grâce au *tool calling* de Spring AI : le modèle reconnaît les ingrédients et leur poids, la base donne les valeurs. Mesurer la précision sur un jeu de photos étiquetées et comparer les modèles (`gemma3:4b`, `qwen2.5vl:7b`, API distante). |
+| Aider à changer d'habitudes | Repères de répartition des macros avec une alerte quand on s'en écarte, bilan de la semaine rédigé par l'IA à partir de l'historique, objectifs au-delà des calories (fibres, sucres, protéines), suivi des jours passés dans l'objectif. |
+| Passer à plusieurs utilisateurs | Comptes et authentification (Spring Security), un objectif et un historique par personne, photos dans un stockage objet plutôt qu'en base. |
+| Rendre l'analyse fluide | Analyse asynchrone avec suivi de l'avancement (la requête n'attend plus une minute), carte graphique ou API d'IA pour répondre en quelques secondes, application mobile pour photographier à table. |
+
+## Équipe
+
+Projet du cours Spring AI (EPITA, décembre 2026), équipe **absolutecinema** :
+
+- Francois Duguay ([Francoisduguay](https://github.com/Francoisduguay))
+- Jesy Crouvisier ([Jesy1711](https://github.com/Jesy1711))
 
 ## Crédits
 
