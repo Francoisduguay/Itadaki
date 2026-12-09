@@ -1,0 +1,72 @@
+@startuml
+!include style.iuml
+!pragma layout smetana
+
+title Itadaki : architecture
+
+actor "Utilisateur" as user
+
+node "Navigateur" as browser {
+  component "Interface web\n(index.html, css/, js/ en modules ES)" as ui
+  component "Swagger UI" as swagger
+}
+
+node "Application Spring Boot 4.2 (Java 21, Tomcat :8080)" as app {
+  component "Ressources statiques\n(src/main/resources/static)" as statics
+  component "springdoc-openapi\n(/v3/api-docs)" as springdoc
+
+  package "web" {
+    component "MealController\nStatsController\nGoalController" as controllers
+    component "GlobalExceptionHandler\n(erreurs en ProblemDetail)" as errors
+  }
+
+  package "service" {
+    component "MealService\nStatsService\nGoalService\nCalorieCalculator" as services
+  }
+
+  package "ai" {
+    component "FoodVisionService\nNutritionMath" as vision
+  }
+
+  component "ChatClient\n(Spring AI 2.1)" as chat
+
+  package "repository" {
+    component "MealRepository\nCalorieGoalRepository\n(Spring Data JPA)" as repositories
+  }
+
+  component "Hibernate 7" as hibernate
+  component "Console H2\n(/h2-console)" as console
+}
+
+node "Ollama (:11434)" as ollama {
+  component "gemma3:4b\n(modèle multimodal)" as model
+}
+
+database "H2 (fichier)\ndata/itadaki.mv.db" as h2
+
+user --> ui
+ui --> statics : GET /\n(HTML, CSS, JS)
+ui --> controllers : REST / JSON\n/api/meals, /api/stats, /api/goal
+swagger --> springdoc
+swagger --> controllers
+controllers --> services
+controllers ..> errors : exceptions
+services --> vision
+vision --> chat
+chat --> model : POST /api/chat\nphoto + prompt + schéma JSON
+services --> repositories
+repositories --> hibernate
+hibernate --> h2 : JDBC
+console --> h2
+
+note right of chat
+  Sortie structurée native : le schéma JSON
+  du record NutritionEstimate est transmis
+  à Ollama, qui contraint la réponse.
+end note
+
+note bottom of h2
+  Profil demo : data/itadaki-demo.mv.db,
+  pré-rempli par DemoDataLoader.
+end note
+@enduml

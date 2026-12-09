@@ -1,0 +1,66 @@
+@startuml
+!include style.iuml
+!pragma layout smetana
+
+title Interface web : modules ES (static/js) et événements
+
+file "index.html" as html
+
+package "static/js" {
+  component "app.js\n(point d'entrée, routage #…)" as app
+  component "tabs.js\n(onglets)" as tabs
+  component "upload.js\n(Analyser un plat)" as upload
+  component "history.js\n(Historique : calendrier)" as history
+  component "dashboard.js\n(Ma consommation)" as dashboard
+  component "goal.js\n(objectif calorique)" as goal
+  component "meal-view.js\n(fiche du repas)" as mealView
+  component "meal-actions.js\n(nouvelle analyse, correction,\nsuppression)" as mealActions
+  component "macros.js\n(barre des macronutriments)" as macros
+  component "api.js\n(appels REST)" as api
+
+  rectangle "Utilitaires" as utils {
+    component "dom.js" as dom
+    component "format.js" as format
+    component "busy.js" as busy
+    component "tooltip.js" as tooltip
+  }
+}
+
+component "API REST\n/api/meals, /api/stats, /api/goal" as rest
+
+html --> app : <script type="module">
+app --> tabs
+app --> upload
+app --> history
+app --> dashboard
+app --> goal
+app --> mealView
+upload --> mealView : showMeal()
+history --> mealView : showMeal()
+mealView --> mealActions
+mealActions --> mealView : showMeal(), closeMeal()
+mealView --> tabs : activeTab()
+mealView --> macros
+dashboard --> macros
+
+app --> api
+upload --> api
+history --> api
+dashboard --> api
+goal --> api
+mealActions --> api
+api --> rest : fetch (JSON)
+
+legend right
+  <b>Événements (CustomEvent sur document)</b>
+  meals:changed : upload.js, meal-actions.js → dashboard.js, history.js
+  goal:changed : goal.js → dashboard.js
+  meal:shown : meal-view.js → history.js
+endlegend
+
+note bottom of utils
+  Importés par la plupart des modules
+  (flèches omises) : dom.js crée les éléments,
+  format.js met en forme nombres et dates.
+end note
+@enduml

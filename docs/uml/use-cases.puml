@@ -1,0 +1,45 @@
+@startuml
+!include style.iuml
+!pragma layout smetana
+left to right direction
+
+title Itadaki : cas d'utilisation
+
+actor "Utilisateur" as user
+actor "Développeur" as dev
+actor "Modèle IA\n(Ollama, gemma3:4b)" as ai
+
+rectangle "Itadaki" {
+  usecase "Analyser la photo d'un plat" as analyse
+  usecase "Donner une indication\nà l'IA avant l'analyse" as hint
+  usecase "Voir un repas\net ses analyses successives" as view
+  usecase "Signaler une erreur\net relancer l'analyse" as reanalyse
+  usecase "Corriger les valeurs\nà la main" as correct
+  usecase "Supprimer un repas" as delete
+  usecase "Parcourir l'historique\n(calendrier par mois)" as history
+  usecase "Suivre sa consommation\n(aujourd'hui, 7, 14 ou 30 jours)" as stats
+  usecase "Définir son objectif\ncalorique quotidien" as goal
+  usecase "Saisir l'objectif" as goalManual
+  usecase "Calculer ses besoins\net choisir un plan" as goalCalc
+  usecase "Explorer et tester l'API\n(Swagger UI)" as swagger
+  usecase "Consulter la base\n(console H2)" as console
+}
+
+user --> analyse
+user --> view
+user --> history
+user --> stats
+user --> goal
+dev --> swagger
+dev --> console
+
+analyse <.. hint : <<extend>>
+view <.. reanalyse : <<extend>>
+view <.. correct : <<extend>>
+view <.. delete : <<extend>>
+goal <|-- goalManual
+goal <|-- goalCalc
+
+analyse --> ai
+reanalyse --> ai
+@enduml

@@ -1,0 +1,151 @@
+@startuml
+!include style.iuml
+!pragma layout smetana
+hide empty members
+
+title Itadaki : modèle du domaine (package domain, entités JPA)
+
+class Meal <<@Entity>> {
+  - id : Long
+  - uploadedAt : Instant
+  - originalFilename : String
+  - dishName : String
+  - carbsG : double
+  - proteinG : double
+  - fatG : double
+  - calories : double
+  - correctedByUser : boolean
+  - analysisCount : int
+  --
+  + applyAnalysis(analysis : MealAnalysis)
+  + latestAnalysis() : MealAnalysis
+}
+
+class MealImage <<@Entity>> {
+  - id : Long
+  - contentType : String
+  - data : byte[] {lazy}
+}
+
+class MealAnalysis <<@Entity>> {
+  - id : Long
+  - attempt : int
+  - source : AnalysisSource
+  - createdAt : Instant
+  - dishName : String
+  - carbsG : double
+  - proteinG : double
+  - fatG : double
+  - calories : double
+  - modelCalories : Double
+  - caloriesAdjusted : boolean
+  - confidence : Confidence
+  - healthTip : String
+  - userHint : String
+}
+
+class IngredientPortion <<@Embeddable>> {
+  - name : String
+  - grams : double
+}
+
+class CalorieGoal <<@Entity>> {
+  + {static} SINGLE_ID = 1
+  - id : Long
+  - dailyCalories : int
+  - source : GoalSource
+  - plan : WeightPlan
+  - updatedAt : Instant
+  --
+  + setManual(dailyCalories : int, now : Instant)
+  + setCalculated(dailyCalories : int, profile : BodyProfile, plan : WeightPlan, now : Instant)
+}
+
+class BodyProfile <<@Embeddable record>> {
+  sex : Sex
+  age : int
+  heightCm : double
+  weightKg : double
+  activity : ActivityLevel
+}
+
+enum AnalysisSource {
+  AI
+  USER_CORRECTION
+}
+
+enum Confidence {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum GoalSource {
+  DEFAULT
+  MANUAL
+  CALCULATED
+}
+
+enum WeightPlan {
+  MAINTAIN : 0 kcal/jour
+  MILD_LOSS : -250
+  LOSS : -500
+  EXTREME_LOSS : -1000
+  MILD_GAIN : +250
+  GAIN : +500
+  FAST_GAIN : +1000
+  --
+  + kgPerWeek() : double
+  + dailyOffset() : int
+  + isLoss() : boolean
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum ActivityLevel {
+  SEDENTARY : x 1.2
+  LIGHT : x 1.375
+  MODERATE : x 1.465
+  ACTIVE : x 1.55
+  VERY_ACTIVE : x 1.725
+  EXTRA_ACTIVE : x 1.9
+  --
+  + factor() : double
+}
+
+Meal "1" *-- "1" MealImage : image\n{lazy, cascade ALL}
+Meal "1" *-- "1..*" MealAnalysis : analyses\n{ordered by attempt}
+MealAnalysis "1" *-- "0..*" IngredientPortion : ingredients\n{ordered}
+CalorieGoal "1" *-- "0..1" BodyProfile : profile
+
+MealAnalysis --> AnalysisSource
+MealAnalysis --> Confidence
+CalorieGoal --> GoalSource
+CalorieGoal --> WeightPlan
+BodyProfile --> Sex
+BodyProfile --> ActivityLevel
+
+note right of Meal
+  Les valeurs nutritionnelles du repas sont
+  celles de sa dernière analyse, recopiées par
+  applyAnalysis() : ce sont elles que comptent
+  les statistiques.
+end note
+
+note bottom of MealAnalysis
+  Chaque analyse de l'IA et chaque correction
+  manuelle est conservée. modelCalories garde
+  les calories du modèle quand elles ont été
+  recalculées depuis les macros (caloriesAdjusted).
+end note
+
+note bottom of CalorieGoal
+  Une seule ligne (id = 1) :
+  l'application n'a pas de comptes.
+  Le profil est gardé pour pré-remplir
+  le formulaire, même en saisie manuelle.
+end note
+@enduml

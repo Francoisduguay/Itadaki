@@ -1,0 +1,28 @@
+@startuml
+!include style.iuml
+!pragma layout smetana
+
+title Itadaki : déploiement (tout tourne sur le poste, sans GPU)
+
+node "Poste local" as pc {
+  node "Navigateur web" as browser
+
+  node "JVM 21" as jvm {
+    artifact "itadaki-0.0.1-SNAPSHOT.jar\n(Spring Boot, Tomcat :8080)" as jar
+  }
+
+  node "Ollama (:11434)" as ollama {
+    artifact "gemma3:4b (3,3 Go, inférence sur CPU)\ntéléchargé au premier démarrage,\ngardé en mémoire 60 min (keep-alive)" as model
+  }
+
+  folder "data/" as data {
+    file "itadaki.mv.db\n(profil par défaut)" as db
+    file "itadaki-demo.mv.db\n(profil demo)" as demoDb
+  }
+}
+
+browser --> jar : HTTP :8080\npage web, API REST, Swagger UI
+jar --> ollama : HTTP :11434\n(délai de lecture : 5 min)
+jar --> db : JDBC\n(H2 embarqué, AUTO_SERVER)
+jar ..> demoDb : JDBC\n(-Dspring-boot.run.profiles=demo)
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+!include style.iuml
+autonumber
+
+title Définir son objectif calorique, puis suivre sa consommation
+
+actor "Utilisateur" as user
+participant "Fenêtre de l'objectif\n(goal.js)" as ui
+participant "Ma consommation\n(dashboard.js)" as dash
+participant "GoalController" as ctrl
+participant "CalorieCalculator" as calc
+participant "GoalService" as svc
+participant "CalorieGoalRepository" as repo
+participant "StatsController\nStatsService" as stats
+database "H2" as db
+
+user -> ui : « Modifier l'objectif »
+ui -> ui : pré-remplit le dernier profil\n(reçu par GET /api/goal au chargement)
+
+alt Calculer ses besoins
+  loop à chaque saisie, après 250 ms sans frappe
+    user -> ui : sexe, âge, taille,\npoids, activité
+    ui -> ctrl : POST /api/goal/estimate\nBodyProfileDto
+    ctrl -> calc : estimate(profile)
+    calc -> calc : maintien : BMR (Mifflin-St Jeor)\nx facteur d'activité, puis un plan\npar écart de 0, 250, 500 ou 1 000 kcal/jour
+    calc --> ctrl : Estimate
+    ctrl --> ui : CalorieEstimateResponse\n(BMR, maintien, minimum, plans)
+    ui --> user : plans de « prendre 1 kg »\nà « perdre 1 kg » par semaine
+  end
+  user -> ui : choisit un plan, « Enregistrer »
+  ui -> ctrl : PUT /api/goal/plan\n{ profile, plan }
+  ctrl -> svc : setCalculated(profile, plan)
+  svc -> calc : caloriesFor(profile, plan)
+  note right of calc
+    Le serveur recalcule les calories :
+    400 si le plan de perte n'est pas
+    proposé pour ce profil.
+  end note
+else Saisir l'objectif
+  user -> ui : nombre de kcal par jour
+  ui -> ctrl : PUT /api/goal\n{ dailyCalories } (500 à 10 000)
+  ctrl -> svc : setManual(dailyCalories)
+end
+
+group transaction
+  svc -> repo : save(CalorieGoal, id = 1)
+  repo -> db : INSERT ou UPDATE CALORIE_GOAL
+end
+svc --> ctrl : CalorieGoal
+ctrl --> ui : GoalResponse
+ui -> dash : événement goal:changed
+
+dash -> stats : GET /api/stats/daily?from&to
+stats -> svc : dailyCalories()
+stats -> db : repas de la période\n(MealRepository, index UPLOADED_AT)
+stats -> stats : totaux par jour, jours vides compris
+stats --> dash : DailyStatsResponse
+dash --> user : jauge du jour, moyenne,\ncolonnes par macronutriment\net ligne d'objectif
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+!include style.iuml
+
+title Calcul des besoins caloriques (CalorieCalculator, logique de calculator.net)
+
+start
+:Profil saisi : sexe, âge, taille, poids, niveau d'activité;
+if (Âge 15-80 ans, taille 100-250 cm,\npoids 25-300 kg, champs remplis ?) then (non)
+  :400 Bad Request
+  (Bean Validation sur BodyProfileDto);
+  stop
+else (oui)
+endif
+:BMR = 10 x poids + 6,25 x taille - 5 x âge
++ 5 pour un homme, - 161 pour une femme
+(équation de Mifflin-St Jeor);
+:Maintien = BMR x facteur d'activité
+(1,2 sédentaire à 1,9 très intense);
+:Minimum recommandé =
+1 500 kcal (homme) ou 1 200 kcal (femme);
+if (Maintien - 250 < minimum ?) then (oui)
+  :Plans de perte de poids retirés
+  (lowMaintenance = true);
+else (non)
+endif
+:Pour chaque plan restant :
+calories = maintien + écart du plan
+(0, ±250, ±500 ou ±1 000 kcal par jour)
+et pourcentage du maintien;
+if (Calories du plan < minimum ?) then (oui)
+  :Plan signalé
+  « Sous le minimum recommandé »;
+else (non)
+endif
+:Plans affichés, du gain le plus fort
+à la perte la plus forte;
+:L'utilisateur choisit un plan;
+:Le serveur recalcule les calories du plan
+et enregistre l'objectif (source CALCULATED);
+stop
+@enduml
