@@ -113,6 +113,11 @@ public class MealAnalysis {
         return createdAt;
     }
 
+    /** For loading demo data with past dates. */
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public String getDishName() {
         return dishName;
     }

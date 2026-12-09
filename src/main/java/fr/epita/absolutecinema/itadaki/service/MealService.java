@@ -191,7 +191,7 @@ public class MealService {
      * Detects the image type from its first bytes rather than trusting the
      * Content-Type sent by the client. Only formats the model accepts are allowed.
      */
-    static MimeType detectImageType(byte[] b) {
+    public static MimeType detectImageType(byte[] b) {
         if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
             return MimeTypeUtils.IMAGE_JPEG;
         }
