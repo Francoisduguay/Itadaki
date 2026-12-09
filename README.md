@@ -81,7 +81,7 @@ déjà, photographier son assiette, et laisse l'IA faire la saisie.
   ollama pull gemma3:4b
   ```
 
-Aucune carte graphique n'est nécessaire : sur un processeur, une analyse prend environ **une minute**.
+Aucune carte graphique n'est nécessaire : sur un processeur, une analyse prend **une à deux minutes**.
 
 ## Lancer l'application
 
@@ -110,8 +110,9 @@ Le profil `demo` utilise sa propre base (`data/itadaki-demo`) et la remplit, si 
 dizaine de repas répartis sur la dernière semaine (dont une deuxième analyse demandée par l'utilisateur et
 une correction manuelle). Ces analyses ont été produites par le vrai pipeline (`gemma3:4b` + contrôle des
 calories) sur les photos de `src/main/resources/demo/photos`, puis enregistrées dans
-`src/main/resources/demo/meals.json` : le démarrage est instantané et les dates sont calculées par rapport
-au jour courant. On peut ensuite analyser de nouvelles photos normalement.
+`src/main/resources/demo/meals.json` : le démarrage est instantané et les repas sont datés par rapport au
+jour où la base est remplie. Pour repartir d'aujourd'hui (avant une démo, par exemple), arrêter l'application
+et supprimer `data/itadaki-demo.*`. On peut ensuite analyser de nouvelles photos normalement.
 
 ## API REST
 
@@ -182,7 +183,7 @@ src/main/resources
 4. Pour une **nouvelle analyse**, le prompt contient la réponse précédente et la correction de l'utilisateur,
    en précisant que cette correction prime sur ce que le modèle croit voir.
 
-L'appel au modèle peut durer une minute : il est fait **en dehors de toute transaction** pour ne pas bloquer
+L'appel au modèle peut durer une à deux minutes : il est fait **en dehors de toute transaction** pour ne pas bloquer
 de connexion à la base.
 
 ### Modèle de données
@@ -240,7 +241,7 @@ l'abstraction `ChatClient` de Spring AI et n'a pas besoin de changer.
 
 - Les estimations d'un petit modèle local sont **indicatives** : portions et calories peuvent être
   approximatives, et certains ingrédients ressortent parfois en anglais.
-- Sur processeur, une analyse prend environ une minute ; une carte graphique ou une API d'IA la rendrait
+- Sur processeur, une analyse prend une à deux minutes ; une carte graphique ou une API d'IA la rendrait
   quasi instantanée.
 - Application mono-utilisateur, sans authentification.
 
