@@ -175,18 +175,15 @@ de connexion à la base.
 
 ### Vues ArchiMate
 
-Trois vues [ArchiMate](https://www.opengroup.org/archimate-forum/archimate-overview) sont dans
+Quatre vues [ArchiMate](https://www.opengroup.org/archimate-forum/archimate-overview) sont dans
 [`docs/archimate/`](docs/archimate), chacune en source PlantUML (`.puml`) et en image :
 
 | Vue | Ce qu'elle montre |
 |---|---|
 | [Vue en couches](docs/archimate/layers.png) | Ce que fait l'utilisateur, les services de l'application qui l'y aident et les logiciels sur lesquels ils tournent |
+| [Architecture en couches du code](docs/archimate/code-layers.png) | Les couches du dépôt, de la page web aux entités, avec le package Java de chacune |
 | [Application et données](docs/archimate/application.png) | Les composants (interface web, serveur, modèle d'IA), l'API REST et les données enregistrées |
 | [Processus d'analyse](docs/archimate/meal-process.png) | D'une photo au repas compté dans la consommation, avec la correction par l'IA ou à la main |
-
-[`itadaki-archimate.xml`](docs/archimate/itadaki-archimate.xml) contient le même modèle au format d'échange
-ArchiMate de l'Open Group : il s'importe dans un outil de modélisation comme Visual Paradigm ou Archi pour
-modifier les vues.
 
 Pour régénérer les images après une modification, avec [PlantUML](https://plantuml.com) 1.2026.10 :
 
