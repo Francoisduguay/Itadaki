@@ -1,1 +1,190 @@
-# Itadaki
+# Itadaki いただき
+
+POC d'application de nutrition construite avec **Spring AI** : on photographie son assiette, un modèle
+multimodal local (via **Ollama**) reconnaît le plat, liste les ingrédients et estime les glucides, protéines,
+lipides et calories. L'utilisateur peut signaler une erreur pour obtenir une nouvelle analyse, corriger les
+valeurs à la main, et suivre l'évolution de sa consommation.
+
+![Itadaki : tableau de bord, analyse d'un plat et historique](docs/screenshot.png)
+
+## Fonctionnalités
+
+- **Analyse d'une photo** : nom du plat, ingrédients avec leur poids estimé, glucides / protéines / lipides,
+  calories, niveau de confiance et un conseil nutritionnel. Une précision facultative peut guider l'IA
+  (« demi-portion », « plat végétarien »…).
+- **« Ce n'est pas ça »** : l'utilisateur explique l'erreur ; la photo, la réponse précédente et sa correction
+  sont renvoyées au modèle pour une deuxième analyse.
+- **Correction manuelle** des valeurs (les calories sont recalculées depuis les macros si on les laisse vides).
+- **Historique** des photos avec filtre par dates, et pour chaque repas la **chronologie de toutes ses
+  analyses et corrections**.
+- **Tableau de bord** sur 7, 14 ou 30 jours : calories du jour face à l'objectif quotidien, moyenne par jour,
+  nombre de repas, répartition de l'énergie entre glucides, protéines et lipides, graphique des calories
+  par jour (avec infobulles et vue tableau).
+- **Contrôle de cohérence des calories** : si les calories annoncées par le modèle s'écartent de plus de 15 %
+  de celles qu'on calcule à partir de ses propres macros (4 kcal/g de glucides et de protéines, 9 kcal/g de
+  lipides — facteurs d'Atwater), elles sont recalculées et l'écart est affiché.
+- **API REST documentée avec Swagger**, base **H2** consultable depuis la console web.
+
+## Stack technique
+
+| Élément | Choix |
+|---|---|
+| Langage / framework | Java 21, Spring Boot 4.2 |
+| IA | Spring AI 2.1 (`ChatClient`, sortie structurée), Ollama, modèle multimodal `gemma3:4b` |
+| Persistance | Spring Data JPA (Hibernate 7), base H2 en fichier |
+| Documentation API | springdoc-openapi 3.2 (Swagger UI) |
+| Interface web | HTML / CSS / JavaScript (modules ES), servie par Spring Boot, sans build ni CDN |
+
+## Prérequis
+
+- **Java 21**
+- **[Ollama](https://ollama.com/)** démarré sur `http://localhost:11434`
+- Le modèle `gemma3:4b` (~3,3 Go). Il est téléchargé automatiquement au premier démarrage s'il manque,
+  ou à l'avance avec :
+
+  ```bash
+  ollama pull gemma3:4b
+  ```
+
+Aucune carte graphique n'est nécessaire : sur un processeur, une analyse prend environ **une minute**.
+
+## Lancer l'application
+
+```bash
+./mvnw spring-boot:run
+```
+
+Puis ouvrir :
+
+| Adresse | Contenu |
+|---|---|
+| http://localhost:8080/ | Application web |
+| http://localhost:8080/swagger-ui.html | Documentation interactive de l'API (Swagger UI) |
+| http://localhost:8080/v3/api-docs | Spécification OpenAPI (JSON) |
+| http://localhost:8080/h2-console | Console H2 — JDBC URL `jdbc:h2:file:./data/itadaki;AUTO_SERVER=TRUE`, utilisateur `sa`, sans mot de passe |
+
+Les données sont conservées dans `data/` (ignoré par Git) : supprimer ce dossier repart d'une base vide.
+
+### Mode démo
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+Le profil `demo` utilise sa propre base (`data/itadaki-demo`) et la remplit, si elle est vide, avec une
+dizaine de repas répartis sur la dernière semaine (dont une deuxième analyse demandée par l'utilisateur et
+une correction manuelle). Ces analyses ont été produites par le vrai pipeline (`gemma3:4b` + contrôle des
+calories) sur les photos de `src/main/resources/demo/photos`, puis enregistrées dans
+`src/main/resources/demo/meals.json` : le démarrage est instantané et les dates sont calculées par rapport
+au jour courant. On peut ensuite analyser de nouvelles photos normalement.
+
+## API REST
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| `POST` | `/api/meals` | Téléverser une photo (`multipart` : `image`, `hint` facultatif) et l'analyser |
+| `GET` | `/api/meals?from&to&page&size` | Historique des repas, du plus récent au plus ancien |
+| `GET` | `/api/meals/{id}` | Un repas avec toutes ses analyses et corrections |
+| `GET` | `/api/meals/{id}/image` | La photo |
+| `POST` | `/api/meals/{id}/reanalyze` | Signaler une erreur (`{"hint": "..."}`) et relancer l'analyse |
+| `PUT` | `/api/meals/{id}` | Corriger les valeurs à la main |
+| `DELETE` | `/api/meals/{id}` | Supprimer un repas, sa photo et ses analyses |
+| `GET` | `/api/stats/daily?from&to` | Calories et macros jour par jour (14 derniers jours par défaut) |
+| `GET` | `/api/stats/summary` | Aujourd'hui face à l'objectif, moyenne et répartition sur 7 jours |
+
+Exemple :
+
+```bash
+curl -F image=@assiette.jpg -F "hint=demi-portion" http://localhost:8080/api/meals
+```
+
+Les erreurs suivent le format *Problem Details* (RFC 9457) : `400` fichier ou requête invalide (avec les
+champs en erreur), `404` repas inconnu, `413` photo trop lourde (10 Mo max), `422` aucun aliment sur la photo,
+`502` échec du modèle, `504` délai dépassé.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Page web<br/>(static/)"] -->|REST / JSON| C["MealController<br/>StatsController"]
+    SW["Swagger UI"] --> C
+    C --> S["MealService<br/>StatsService"]
+    S --> V["FoodVisionService<br/>(ChatClient Spring AI)"]
+    V -->|"photo + prompt<br/>+ schéma JSON"| O["Ollama<br/>gemma3:4b"]
+    S --> R["MealRepository<br/>(Spring Data JPA)"]
+    R --> DB[("H2<br/>data/itadaki")]
+```
+
+```
+src/main/java/fr/epita/absolutecinema/itadaki
+├── ai/          FoodVisionService (appel du modèle), NutritionEstimate (réponse structurée), NutritionMath
+├── config/      OpenAPI, Clock
+├── demo/        DemoDataLoader (profil demo)
+├── domain/      Meal, MealImage, MealAnalysis, IngredientPortion
+├── repository/  MealRepository
+├── service/     MealService, StatsService
+└── web/         MealController, StatsController, GlobalExceptionHandler, dto/
+src/main/resources
+├── application.properties, application-demo.properties
+├── demo/        photos et analyses du mode démo
+└── static/      interface web (index.html, css/, js/)
+```
+
+### Comment se passe une analyse
+
+1. `MealService` vérifie le fichier (JPEG, PNG ou WebP, reconnu à ses premiers octets et non à l'extension).
+2. `FoodVisionService` envoie la photo au modèle avec un *prompt système* de nutritionniste. Grâce à la
+   **sortie structurée native** de Spring AI (`AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT`), le schéma JSON
+   du record `NutritionEstimate` est transmis à Ollama, qui contraint la réponse du modèle à ce format ;
+   Spring AI la convertit ensuite en objet Java. Une réponse inexploitable déclenche une nouvelle tentative.
+3. Les calories sont contrôlées par rapport aux macros (voir plus haut), puis le repas et son analyse sont
+   enregistrés.
+4. Pour une **nouvelle analyse**, le prompt contient la réponse précédente et la correction de l'utilisateur,
+   en précisant que cette correction prime sur ce que le modèle croit voir.
+
+L'appel au modèle peut durer une minute : il est fait **en dehors de toute transaction** pour ne pas bloquer
+de connexion à la base.
+
+### Modèle de données
+
+- **`Meal`** : un repas photographié et ses valeurs actuelles (celles de sa dernière analyse), qui sont
+  celles comptées dans les statistiques.
+- **`MealImage`** : les octets de la photo, dans une table séparée pour que la liste de l'historique ne
+  charge jamais les images.
+- **`MealAnalysis`** : chaque analyse de l'IA et chaque correction manuelle est conservée (source, plat,
+  ingrédients, macros, calories annoncées par le modèle, confiance, conseil, indication de l'utilisateur).
+
+## Configuration
+
+Principales propriétés de `src/main/resources/application.properties` :
+
+| Propriété | Valeur | Rôle |
+|---|---|---|
+| `spring.ai.ollama.chat.model` | `gemma3:4b` | Modèle multimodal utilisé |
+| `spring.ai.ollama.chat.temperature` | `0.2` | Réponses plus stables |
+| `spring.ai.ollama.chat.keep-alive` | `60m` | Garde le modèle en mémoire entre deux analyses |
+| `spring.ai.ollama.init.pull-model-strategy` | `when_missing` | Télécharge le modèle au démarrage s'il manque |
+| `spring.http.clients.read-timeout` | `5m` | Laisse le temps au modèle de répondre sur CPU |
+| `itadaki.daily-calorie-goal` | `2000` | Objectif calorique quotidien (kcal) |
+| `itadaki.analysis-language` | `French` | Langue du nom du plat, des ingrédients et des conseils |
+
+**Changer de modèle** : tout modèle Ollama capable de lire des images convient, par exemple
+`qwen2.5vl:7b` (plus précis, plus lent) ou `llama3.2-vision`. Il suffit de modifier
+`spring.ai.ollama.chat.model`.
+
+**Passer à une API d'IA** : remplacer la dépendance `spring-ai-starter-model-ollama` par le starter du
+fournisseur (par exemple `spring-ai-starter-model-openai`) et configurer sa clé. Le code passe par
+l'abstraction `ChatClient` de Spring AI et n'a pas besoin de changer.
+
+## Limites du POC
+
+- Les estimations d'un petit modèle local sont **indicatives** : portions et calories peuvent être
+  approximatives, et certains ingrédients ressortent parfois en anglais.
+- Sur processeur, une analyse prend environ une minute ; une carte graphique ou une API d'IA la rendrait
+  quasi instantanée.
+- Application mono-utilisateur, sans authentification.
+
+## Crédits des photos de démonstration
+
+Photos issues de Wikimedia Commons, redimensionnées : voir
+[`src/main/resources/demo/photos/CREDITS.md`](src/main/resources/demo/photos/CREDITS.md).
