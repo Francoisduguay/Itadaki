@@ -186,7 +186,10 @@ l'abstraction `ChatClient` de Spring AI et n'a pas besoin de changer.
   quasi instantanée.
 - Application mono-utilisateur, sans authentification.
 
-## Crédits des photos de démonstration
+## Crédits
 
-Photos issues de Wikimedia Commons, redimensionnées : voir
-[`src/main/resources/demo/photos/CREDITS.md`](src/main/resources/demo/photos/CREDITS.md).
+- **Photos de démonstration** : issues de Wikimedia Commons, redimensionnées ; voir
+  [`src/main/resources/demo/photos/CREDITS.md`](src/main/resources/demo/photos/CREDITS.md).
+- **Polices** : [Shippori Mincho B1](https://github.com/fontdasu/ShipporiMincho) et
+  [Zen Kaku Gothic New](https://github.com/googlefonts/zen-kakugothic), sous licence SIL Open Font License 1.1,
+  embarquées dans `src/main/resources/static/fonts/` (sous-ensembles latins) pour fonctionner hors ligne.
