@@ -3,6 +3,7 @@ package fr.epita.absolutecinema.itadaki.web;
 import fr.epita.absolutecinema.itadaki.ai.AiAnalysisException;
 import fr.epita.absolutecinema.itadaki.service.InvalidDateRangeException;
 import fr.epita.absolutecinema.itadaki.service.InvalidImageException;
+import fr.epita.absolutecinema.itadaki.service.InvalidProfileException;
 import fr.epita.absolutecinema.itadaki.service.MealNotFoundException;
 import fr.epita.absolutecinema.itadaki.service.NotFoodException;
 import org.slf4j.Logger;
@@ -43,6 +44,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidDateRangeException.class)
     ProblemDetail invalidRange(InvalidDateRangeException e) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid date range", e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidProfileException.class)
+    ProblemDetail invalidProfile(InvalidProfileException e) {
+        return problem(HttpStatus.BAD_REQUEST, "Invalid profile", e.getMessage());
     }
 
     @ExceptionHandler(NotFoodException.class)

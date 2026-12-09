@@ -5,7 +5,6 @@ import fr.epita.absolutecinema.itadaki.repository.MealRepository;
 import fr.epita.absolutecinema.itadaki.web.dto.DailyStats;
 import fr.epita.absolutecinema.itadaki.web.dto.DailyStatsResponse;
 import fr.epita.absolutecinema.itadaki.web.dto.SummaryResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,13 +29,12 @@ public class StatsService {
 
     private final MealRepository meals;
     private final Clock clock;
-    private final double dailyCalorieGoal;
+    private final GoalService goals;
 
-    public StatsService(MealRepository meals, Clock clock,
-                        @Value("${itadaki.daily-calorie-goal:2000}") double dailyCalorieGoal) {
+    public StatsService(MealRepository meals, Clock clock, GoalService goals) {
         this.meals = meals;
         this.clock = clock;
-        this.dailyCalorieGoal = dailyCalorieGoal;
+        this.goals = goals;
     }
 
     /** Totals per day, every day of [from, to] included. Defaults to the last 14 days. */
@@ -49,7 +47,7 @@ public class StatsService {
         if (ChronoUnit.DAYS.between(start, end) >= MAX_RANGE_DAYS) {
             throw new InvalidDateRangeException("The range cannot exceed " + MAX_RANGE_DAYS + " days");
         }
-        return new DailyStatsResponse(start, end, dailyCalorieGoal, totalsPerDay(start, end));
+        return new DailyStatsResponse(start, end, goals.dailyCalories(), totalsPerDay(start, end));
     }
 
     public SummaryResponse summary() {
@@ -69,6 +67,7 @@ public class StatsService {
                 : new SummaryResponse.MacroSplit(pct(carbsKcal, macroKcal), pct(proteinKcal, macroKcal),
                 pct(fatKcal, macroKcal));
 
+        int dailyCalorieGoal = goals.dailyCalories();
         return new SummaryResponse(today, todayStats.calories(), todayStats.meals(), dailyCalorieGoal,
                 Math.round(dailyCalorieGoal - todayStats.calories()), Math.round(average), tracked.size(),
                 week.stream().mapToInt(DailyStats::meals).sum(), split);
