@@ -22,6 +22,14 @@ valeurs à la main, et suivre l'évolution de sa consommation.
 - **Tableau de bord** sur 7, 14 ou 30 jours : calories du jour face à l'objectif quotidien, moyenne par jour,
   nombre de repas, répartition de l'énergie entre glucides, protéines et lipides, graphique des calories
   par jour (avec infobulles et vue tableau).
+- **Objectif calorique** saisi directement, ou calculé à partir du sexe, de l'âge, de la taille, du poids et
+  du niveau d'activité, avec la même méthode que le
+  [calculateur de calories de calculator.net](https://www.calculator.net/calorie-calculator.html) :
+  métabolisme de base (formule de Mifflin-St Jeor) multiplié par un facteur d'activité de 1,2 à 1,9 pour
+  obtenir les calories de maintien, puis sept objectifs au choix, de « prendre 1 kg par semaine »
+  (+1 000 kcal par jour) à « perdre 1 kg par semaine » (−1 000 kcal par jour).
+  Les objectifs sous le minimum recommandé (1 500 kcal pour un homme, 1 200 kcal pour une femme) sont
+  signalés, et aucune perte de poids n'est proposée quand les besoins sont déjà bas.
 - **Contrôle de cohérence des calories** : si les calories annoncées par le modèle s'écartent de plus de 15 %
   de celles qu'on calcule à partir de ses propres macros (4 kcal/g de glucides et de protéines, 9 kcal/g de
   lipides — facteurs d'Atwater), elles sont recalculées et l'écart est affiché.
@@ -93,6 +101,10 @@ au jour courant. On peut ensuite analyser de nouvelles photos normalement.
 | `DELETE` | `/api/meals/{id}` | Supprimer un repas, sa photo et ses analyses |
 | `GET` | `/api/stats/daily?from&to` | Calories et macros jour par jour (14 derniers jours par défaut) |
 | `GET` | `/api/stats/summary` | Aujourd'hui face à l'objectif, moyenne et répartition sur 7 jours |
+| `GET` | `/api/goal` | L'objectif calorique quotidien et, s'il a été calculé, le profil et l'objectif choisis |
+| `PUT` | `/api/goal` | Saisir l'objectif à la main (`{"dailyCalories": 1800}`) |
+| `POST` | `/api/goal/estimate` | Calculer les besoins d'un profil et les objectifs possibles, sans rien enregistrer |
+| `PUT` | `/api/goal/plan` | Choisir un objectif (`{"profile": {...}, "plan": "LOSS"}`) ; les calories sont calculées par le serveur |
 
 Exemple :
 
@@ -108,12 +120,12 @@ champs en erreur), `404` repas inconnu, `413` photo trop lourde (10 Mo max), `42
 
 ```mermaid
 flowchart LR
-    UI["Page web<br/>(static/)"] -->|REST / JSON| C["MealController<br/>StatsController"]
+    UI["Page web<br/>(static/)"] -->|REST / JSON| C["MealController<br/>StatsController<br/>GoalController"]
     SW["Swagger UI"] --> C
-    C --> S["MealService<br/>StatsService"]
+    C --> S["MealService<br/>StatsService<br/>GoalService"]
     S --> V["FoodVisionService<br/>(ChatClient Spring AI)"]
     V -->|"photo + prompt<br/>+ schéma JSON"| O["Ollama<br/>gemma3:4b"]
-    S --> R["MealRepository<br/>(Spring Data JPA)"]
+    S --> R["MealRepository<br/>CalorieGoalRepository<br/>(Spring Data JPA)"]
     R --> DB[("H2<br/>data/itadaki")]
 ```
 
@@ -122,10 +134,10 @@ src/main/java/fr/epita/absolutecinema/itadaki
 ├── ai/          FoodVisionService (appel du modèle), NutritionEstimate (réponse structurée), NutritionMath
 ├── config/      OpenAPI, Clock
 ├── demo/        DemoDataLoader (profil demo)
-├── domain/      Meal, MealImage, MealAnalysis, IngredientPortion
-├── repository/  MealRepository
-├── service/     MealService, StatsService
-└── web/         MealController, StatsController, GlobalExceptionHandler, dto/
+├── domain/      Meal, MealImage, MealAnalysis, IngredientPortion, CalorieGoal, BodyProfile
+├── repository/  MealRepository, CalorieGoalRepository
+├── service/     MealService, StatsService, GoalService, CalorieCalculator
+└── web/         MealController, StatsController, GoalController, GlobalExceptionHandler, dto/
 src/main/resources
 ├── application.properties, application-demo.properties
 ├── demo/        photos et analyses du mode démo
@@ -155,6 +167,8 @@ de connexion à la base.
   charge jamais les images.
 - **`MealAnalysis`** : chaque analyse de l'IA et chaque correction manuelle est conservée (source, plat,
   ingrédients, macros, calories annoncées par le modèle, confiance, conseil, indication de l'utilisateur).
+- **`CalorieGoal`** : l'objectif calorique quotidien (une seule ligne, l'application n'ayant pas de comptes),
+  sa source (saisi ou calculé), l'objectif choisi et le dernier profil (`BodyProfile`) donné au calcul.
 
 ## Configuration
 
@@ -167,7 +181,7 @@ Principales propriétés de `src/main/resources/application.properties` :
 | `spring.ai.ollama.chat.keep-alive` | `60m` | Garde le modèle en mémoire entre deux analyses |
 | `spring.ai.ollama.init.pull-model-strategy` | `when_missing` | Télécharge le modèle au démarrage s'il manque |
 | `spring.http.clients.read-timeout` | `5m` | Laisse le temps au modèle de répondre sur CPU |
-| `itadaki.daily-calorie-goal` | `2000` | Objectif calorique quotidien (kcal) |
+| `itadaki.daily-calorie-goal` | `2000` | Objectif calorique quotidien (kcal) tant qu'aucun n'a été choisi dans l'application |
 | `itadaki.analysis-language` | `French` | Langue du nom du plat, des ingrédients et des conseils |
 
 **Changer de modèle** : tout modèle Ollama capable de lire des images convient, par exemple
