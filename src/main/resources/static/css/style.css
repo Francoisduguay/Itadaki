@@ -406,21 +406,43 @@ textarea { resize: vertical; min-height: 80px; }
 
 /* ---------- History ---------- */
 
-.filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
-.filters__field { display: flex; gap: 6px; align-items: center; color: var(--text-secondary); }
-.filters input[type="date"] { width: auto; padding: 6px 8px; }
+.period-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--grid);
+}
+
+.period-nav__label { font-size: 1rem; font-weight: 650; min-width: 15ch; text-align: center; }
+.period-nav__summary { margin-left: auto; font-size: 0.9rem; }
+.button--icon { min-width: 36px; font-size: 1.1rem; line-height: 1; }
+
+.history-groups { display: grid; gap: 22px; margin-top: 14px; transition: opacity 0.15s; }
+.history-groups.is-loading { opacity: 0.55; }
+.history-groups:empty { display: none; }
+
+.day-group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.day-group__title { margin: 0; font-size: 0.95rem; font-weight: 650; }
+.day-group .meal-grid { margin-top: 8px; }
 
 .meal-grid {
     list-style: none;
-    margin: 12px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 14px;
     transition: opacity 0.15s;
 }
-
-.meal-grid.is-loading { opacity: 0.55; }
 
 .meal-card {
     width: 100%;
@@ -449,7 +471,6 @@ textarea { resize: vertical; min-height: 80px; }
 .meal-card__badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
 .meal-card__badges .badge { font-size: 0.72rem; padding: 1px 8px; }
 
-.load-more { margin: 16px auto 0; display: block; }
 .empty { padding: 24px 0; text-align: center; }
 
 /* ---------- Dashboard ---------- */

@@ -19,11 +19,15 @@ export function parseLocalDate(isoDate) {
 export const formatDayLong = (isoDate) => dayLong.format(parseLocalDate(isoDate));
 export const formatDayShort = (isoDate) => dayShort.format(parseLocalDate(isoDate));
 
+/** A local Date as yyyy-MM-dd. */
+export const toIsoDate = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 /** Today as yyyy-MM-dd in the browser's time zone. */
 export function isoToday(offsetDays = 0) {
     const d = new Date();
     d.setDate(d.getDate() + offsetDays);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return toIsoDate(d);
 }
 
 export const CONFIDENCE_LABELS = {LOW: 'Confiance faible', MEDIUM: 'Confiance moyenne', HIGH: 'Confiance élevée'};
