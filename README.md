@@ -173,29 +173,25 @@ de connexion à la base.
 - **`CalorieGoal`** : l'objectif calorique quotidien (une seule ligne, l'application n'ayant pas de comptes),
   sa source (saisi ou calculé), l'objectif choisi et le dernier profil (`BodyProfile`) donné au calcul.
 
-### Diagrammes UML
+### Vues ArchiMate
 
-Les diagrammes sont dans [`docs/uml/`](docs/uml) : chaque source PlantUML (`.puml`) est à côté de son image.
+Trois vues [ArchiMate](https://www.opengroup.org/archimate-forum/archimate-overview) sont dans
+[`docs/archimate/`](docs/archimate), chacune en source PlantUML (`.puml`) et en image :
 
-| Diagramme | Ce qu'il montre |
+| Vue | Ce qu'elle montre |
 |---|---|
-| [Cas d'utilisation](docs/uml/use-cases.png) | Ce que font l'utilisateur et le développeur, et où intervient le modèle |
-| [Architecture](docs/uml/architecture.png) | Les composants de l'application, Ollama et la base H2 |
-| [Déploiement](docs/uml/deployment.png) | Ce qui tourne sur le poste : JVM, Ollama, fichiers H2 |
-| [Classes du back-end](docs/uml/backend-classes.png) | Contrôleurs, services, IA et dépôts, avec leurs dépendances |
-| [Modèle du domaine](docs/uml/domain-model.png) | Entités JPA, valeurs intégrées et énumérations |
-| [Base de données](docs/uml/database.png) | Tables, colonnes, clés et index de la base H2 |
-| [Analyse d'une photo](docs/uml/sequence-analyse.png) | Séquence de `POST /api/meals`, erreurs et transaction comprises |
-| [Correction d'une analyse](docs/uml/sequence-correction.png) | Nouvelle analyse avec une indication, ou saisie manuelle |
-| [Objectif calorique](docs/uml/sequence-goal.png) | Calcul et enregistrement de l'objectif, puis mise à jour du tableau de bord |
-| [Calcul des besoins](docs/uml/activity-goal.png) | Règles du calcul : BMR, maintien, plans, minimum recommandé |
-| [Modules de l'interface](docs/uml/frontend-modules.png) | Modules JavaScript, leurs imports et leurs événements |
+| [Vue en couches](docs/archimate/layers.png) | Ce que fait l'utilisateur, les services de l'application qui l'y aident et les logiciels sur lesquels ils tournent |
+| [Application et données](docs/archimate/application.png) | Les composants (interface web, serveur, modèle d'IA), l'API REST et les données enregistrées |
+| [Processus d'analyse](docs/archimate/meal-process.png) | D'une photo au repas compté dans la consommation, avec la correction par l'IA ou à la main |
 
-Pour régénérer les images après une modification, avec [PlantUML](https://plantuml.com) 1.2026.10
-(sa mise en page intégrée évite d'installer Graphviz) :
+[`itadaki-archimate.xml`](docs/archimate/itadaki-archimate.xml) contient le même modèle au format d'échange
+ArchiMate de l'Open Group : il s'importe dans un outil de modélisation comme Visual Paradigm ou Archi pour
+modifier les vues.
+
+Pour régénérer les images après une modification, avec [PlantUML](https://plantuml.com) 1.2026.10 :
 
 ```bash
-java -DPLANTUML_LIMIT_SIZE=8192 -jar plantuml-1.2026.10.jar -tpng -charset UTF-8 docs/uml/*.puml
+java -DPLANTUML_LIMIT_SIZE=8192 -jar plantuml-1.2026.10.jar -tpng -charset UTF-8 docs/archimate/*.puml
 ```
 
 ## Configuration
