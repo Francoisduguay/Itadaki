@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Itadaki – votre assiette analysée par l'IA</title>
+    <meta name="description" content="Itadaki : photographiez votre assiette, l'IA estime le plat, ses macronutriments et ses calories.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B1%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar__inner">
+        <a class="brand" href="/">
+            <span class="brand__name">Itadaki</span>
+            <span class="brand__jp" lang="ja">いただき</span>
+        </a>
+        <p class="topbar__tagline">Votre assiette, analysée par une IA locale</p>
+        <nav class="topbar__links" aria-label="Outils">
+            <a href="/swagger-ui.html" target="_blank" rel="noopener">API (Swagger)</a>
+            <a href="/h2-console" target="_blank" rel="noopener">Base H2</a>
+        </nav>
+    </div>
+</header>
+
+<main class="layout">
+    <div class="workspace">
+        <section class="card" id="upload-card" aria-labelledby="upload-title">
+            <h2 id="upload-title" class="card__title">Analyser un plat</h2>
+            <form id="upload-form" class="upload" novalidate>
+                <label class="dropzone" id="dropzone">
+                    <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/webp"
+                           class="visually-hidden" required>
+                    <img id="preview" class="dropzone__preview" alt="Aperçu de la photo" hidden>
+                    <span class="dropzone__empty" id="dropzone-empty">
+                        <span class="dropzone__icon" aria-hidden="true">📷</span>
+                        <strong>Choisissez une photo de votre assiette</strong>
+                        <span class="muted">ou glissez-la ici · JPEG, PNG ou WebP · 10&nbsp;Mo max</span>
+                    </span>
+                </label>
+                <label class="field">
+                    <span class="field__label">Une précision pour l'IA ? <span class="muted">(facultatif)</span></span>
+                    <input type="text" id="hint-input" name="hint" maxlength="500"
+                           placeholder="ex. lasagnes végétariennes, demi-portion">
+                </label>
+                <button type="submit" class="button button--primary" id="upload-button" disabled>Analyser</button>
+                <div id="upload-status" class="status" aria-live="polite" hidden></div>
+            </form>
+        </section>
+
+        <section class="card meal-panel" id="meal-panel" aria-live="polite" hidden></section>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>POC Spring AI · Ollama · Spring Data JPA · H2 — les estimations de l'IA sont indicatives.</p>
+</footer>
+</body>
+</html>

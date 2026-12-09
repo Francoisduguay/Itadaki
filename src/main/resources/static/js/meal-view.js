@@ -1,0 +1,68 @@
+// Renders one meal (photo, dish, calories, macros, ingredients, tip) in the side panel.
+import {$, el} from './dom.js';
+import {CONFIDENCE_LABELS, formatDateTime, grams, int, kcal} from './format.js';
+import {macroBar} from './macros.js';
+
+const panel = () => $('#meal-panel');
+
+export function showMeal(meal, {scroll = true} = {}) {
+    const node = panel();
+    node.replaceChildren(renderMeal(meal));
+    node.hidden = false;
+    node.dataset.mealId = meal.id;
+    history.replaceState(null, '', `#meal/${meal.id}`);
+    if (scroll) node.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+export function closeMeal() {
+    const node = panel();
+    node.hidden = true;
+    node.replaceChildren();
+    delete node.dataset.mealId;
+    history.replaceState(null, '', location.pathname);
+}
+
+export const shownMealId = () => Number(panel().dataset.mealId) || null;
+
+function renderMeal(meal) {
+    const current = meal.current;
+    return el('article', {class: 'meal'},
+        el('div', {class: 'meal__head'},
+            el('img', {class: 'meal__photo', src: meal.imageUrl, alt: `Photo : ${meal.dishName}`}),
+            el('div', {class: 'meal__summary'},
+                el('p', {class: 'muted small', text: formatDateTime(meal.uploadedAt)}),
+                el('h2', {class: 'meal__name', text: meal.dishName}),
+                el('p', {class: 'hero-figure'}, int(meal.calories), el('span', {class: 'hero-figure__unit', text: ' kcal'})),
+                el('div', {class: 'badges'},
+                    current.source === 'USER_CORRECTION'
+                        ? el('span', {class: 'badge', text: 'Corrigé à la main'})
+                        : el('span', {class: 'badge', text: CONFIDENCE_LABELS[current.confidence] ?? 'Analyse IA'}),
+                    meal.analyses.length > 1
+                        ? el('span', {class: 'badge', text: `${meal.analyses.length} analyses`}) : null))),
+        calorieNote(current),
+        current.userHint ? el('p', {class: 'note'}, el('strong', {text: 'Votre indication : '}), current.userHint) : null,
+        macroBar(meal),
+        ingredientsTable(current.ingredients),
+        current.healthTip ? el('aside', {class: 'tip'},
+            el('span', {class: 'tip__icon', 'aria-hidden': 'true', text: '💡'}),
+            el('p', {}, el('strong', {text: 'Conseil : '}), current.healthTip)) : null,
+        el('div', {class: 'meal__extra', id: 'meal-extra'}));
+}
+
+function calorieNote(analysis) {
+    if (!analysis.caloriesAdjusted) return null;
+    const text = analysis.source === 'AI' && analysis.modelCalories
+        ? `Calories recalculées à partir des macros (4 kcal/g de glucides et protéines, 9 kcal/g de lipides) : le modèle annonçait ${kcal(analysis.modelCalories)}, incohérent avec ses propres macros.`
+        : 'Calories calculées à partir des macros (4 kcal/g de glucides et protéines, 9 kcal/g de lipides).';
+    return el('p', {class: 'note note--info', text});
+}
+
+function ingredientsTable(ingredients) {
+    if (!ingredients?.length) return null;
+    return el('details', {class: 'ingredients', open: true},
+        el('summary', {text: `Ingrédients estimés (${ingredients.length})`}),
+        el('table', {class: 'table'},
+            el('thead', {}, el('tr', {}, el('th', {scope: 'col', text: 'Ingrédient'}), el('th', {scope: 'col', class: 'num', text: 'Quantité'}))),
+            el('tbody', {}, ingredients.map((i) => el('tr', {},
+                el('td', {text: i.name}), el('td', {class: 'num', text: grams(i.grams)}))))));
+}
