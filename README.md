@@ -195,7 +195,7 @@ Pour régénérer les images après une modification, avec [PlantUML](https://pl
 (sa mise en page intégrée évite d'installer Graphviz) :
 
 ```bash
-java -jar plantuml-1.2026.10.jar -tpng docs/uml/*.puml
+java -DPLANTUML_LIMIT_SIZE=8192 -jar plantuml-1.2026.10.jar -tpng -charset UTF-8 docs/uml/*.puml
 ```
 
 ## Configuration
