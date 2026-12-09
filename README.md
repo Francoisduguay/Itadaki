@@ -21,7 +21,8 @@ valeurs à la main, et suivre l'évolution de sa consommation.
   corrections**.
 - **Tableau de bord** sur 7, 14 ou 30 jours : calories du jour face à l'objectif quotidien, moyenne par jour,
   nombre de repas, répartition de l'énergie entre glucides, protéines et lipides, graphique des calories
-  par jour (avec infobulles et vue tableau).
+  par jour (avec infobulles et vue tableau). La vue **« Aujourd'hui »** montre la journée en cours, avec
+  les calories de chaque repas.
 - **Objectif calorique** saisi directement, ou calculé à partir du sexe, de l'âge, de la taille, du poids et
   du niveau d'activité, avec la même méthode que le
   [calculateur de calories de calculator.net](https://www.calculator.net/calorie-calculator.html) :
