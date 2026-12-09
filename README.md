@@ -5,7 +5,11 @@ multimodal local (via **Ollama**) reconnaît le plat, liste les ingrédients et 
 lipides et calories. L'utilisateur peut signaler une erreur pour obtenir une nouvelle analyse, corriger les
 valeurs à la main, et suivre l'évolution de sa consommation.
 
-![Itadaki : tableau de bord, analyse d'un plat et historique](docs/screenshot.png)
+![Analyse d'un plat : nom, calories, répartition des macros, ingrédients estimés et conseil](docs/screenshots/analyser.png)
+
+| Ma consommation | Historique et analyses d'un repas |
+|---|---|
+| ![Tableau de bord : calories du jour face à l'objectif, moyenne, répartition des macros et graphique par jour](docs/screenshots/consommation.png) | ![Un repas corrigé par l'utilisateur (tajine devenu couscous) avec la chronologie de ses analyses, au-dessus du calendrier de la semaine](docs/screenshots/historique.png) |
 
 ## Vision
 
