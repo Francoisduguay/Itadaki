@@ -68,6 +68,10 @@ export const api = {
     correct: (id, correction) => request(`/api/meals/${id}`, json('PUT', correction)),
     deleteMeal: (id) => request(`/api/meals/${id}`, {method: 'DELETE'}),
     summary: () => request('/api/stats/summary'),
+    goal: () => request('/api/goal'),
+    setGoal: (dailyCalories) => request('/api/goal', json('PUT', {dailyCalories})),
+    estimateGoal: (profile) => request('/api/goal/estimate', json('POST', profile)),
+    choosePlan: (profile, plan) => request('/api/goal/plan', json('PUT', {profile, plan})),
     daily(from, to) {
         const params = new URLSearchParams();
         if (from) params.set('from', from);
@@ -78,3 +82,6 @@ export const api = {
 
 /** Tells the other parts of the page that meals changed (history and stats refresh). */
 export const notifyMealsChanged = () => document.dispatchEvent(new CustomEvent('meals:changed'));
+
+/** Tells the dashboard that the daily calorie goal changed. */
+export const notifyGoalChanged = () => document.dispatchEvent(new CustomEvent('goal:changed'));

@@ -3,10 +3,12 @@ import {showError} from './busy.js';
 import {$} from './dom.js';
 import {closeMeal, showMeal} from './meal-view.js';
 import {initDashboard} from './dashboard.js';
+import {initGoal} from './goal.js';
 import {initHistory} from './history.js';
 import {initUpload} from './upload.js';
 
 initDashboard();
+initGoal();
 initUpload();
 initHistory();
 

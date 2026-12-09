@@ -55,7 +55,13 @@
 
     <section class="tray dashboard" id="dashboard" aria-labelledby="dashboard-title">
         <div class="section-head">
-            <h2 id="dashboard-title" class="section-title">Ma consommation</h2>
+            <div class="dashboard__intro">
+                <h2 id="dashboard-title" class="section-title">Ma consommation</h2>
+                <p class="goal-line">
+                    <span id="goal-text"></span>
+                    <button type="button" class="button button--small goal-line__button" id="goal-open" aria-haspopup="dialog">Modifier l'objectif</button>
+                </p>
+            </div>
             <div class="segmented" role="radiogroup" aria-label="Période" id="range-picker">
                 <button type="button" role="radio" aria-checked="true" data-days="7">7 jours</button>
                 <button type="button" role="radio" aria-checked="false" data-days="14">14 jours</button>
@@ -96,6 +102,70 @@
         <p class="empty muted" id="history-empty" hidden>Aucun repas sur cette période.</p>
     </section>
 </main>
+
+<dialog class="goal-dialog" id="goal-dialog" aria-labelledby="goal-dialog-title">
+    <div class="goal-dialog__head">
+        <h2 class="section-title" id="goal-dialog-title">Mon objectif calorique</h2>
+        <div class="segmented" role="radiogroup" aria-label="Comment fixer l'objectif" id="goal-mode">
+            <button type="button" role="radio" aria-checked="true" data-mode="calculate">Le calculer selon mon profil</button>
+            <button type="button" role="radio" aria-checked="false" data-mode="manual">Le saisir moi-même</button>
+        </div>
+    </div>
+
+    <div class="goal-calc" id="goal-calc">
+        <form class="goal-profile" id="goal-profile-form" novalidate>
+            <fieldset class="field">
+                <legend class="field__label">Sexe</legend>
+                <div class="segmented segmented--radios">
+                    <label><input type="radio" name="sex" value="FEMALE" class="visually-hidden" required><span>Femme</span></label>
+                    <label><input type="radio" name="sex" value="MALE" class="visually-hidden"><span>Homme</span></label>
+                </div>
+            </fieldset>
+            <div class="field-row">
+                <label class="field">
+                    <span class="field__label">Âge</span>
+                    <span class="input-unit"><input type="number" name="age" min="15" max="80" step="1" required><span>ans</span></span>
+                </label>
+                <label class="field">
+                    <span class="field__label">Taille</span>
+                    <span class="input-unit"><input type="number" name="heightCm" min="100" max="250" step="1" required><span>cm</span></span>
+                </label>
+                <label class="field">
+                    <span class="field__label">Poids</span>
+                    <span class="input-unit"><input type="number" name="weightKg" min="25" max="300" step="0.1" required><span>kg</span></span>
+                </label>
+            </div>
+            <label class="field">
+                <span class="field__label">Activité physique</span>
+                <select name="activity">
+                    <option value="SEDENTARY">Sédentaire : peu ou pas d'exercice</option>
+                    <option value="LIGHT">Légère : exercice 1 à 3 fois par semaine</option>
+                    <option value="MODERATE" selected>Modérée : exercice 4 à 5 fois par semaine</option>
+                    <option value="ACTIVE">Active : exercice tous les jours, ou intense 3 à 4 fois par semaine</option>
+                    <option value="VERY_ACTIVE">Très active : exercice intense 6 à 7 fois par semaine</option>
+                    <option value="EXTRA_ACTIVE">Intense : exercice très intense tous les jours, ou métier physique</option>
+                </select>
+                <span class="muted small">Exercice : 15 à 30 minutes d'effort qui accélère le cœur. Intense : 45 minutes à
+                    2 heures. Très intense : plus de 2 heures.</span>
+            </label>
+        </form>
+        <div class="goal-plans" id="goal-plans" aria-live="polite"></div>
+    </div>
+
+    <form class="goal-manual" id="goal-manual-form" hidden novalidate>
+        <label class="field">
+            <span class="field__label">Calories par jour</span>
+            <span class="input-unit"><input type="number" name="dailyCalories" min="500" max="10000" step="10" required><span>kcal</span></span>
+        </label>
+        <p class="muted small">Entre 500 et 10&nbsp;000&nbsp;kcal. Il sert de repère dans le tableau de bord.</p>
+    </form>
+
+    <div class="goal-dialog__foot">
+        <p class="goal-dialog__status" id="goal-status" role="alert"></p>
+        <button type="button" class="button" id="goal-cancel">Annuler</button>
+        <button type="button" class="button button--primary" id="goal-save">Choisir cet objectif</button>
+    </div>
+</dialog>
 
 <footer class="footer">
     <p>Prototype Spring AI avec Ollama, Spring Data JPA et H2. Les estimations de l'IA sont indicatives.</p>

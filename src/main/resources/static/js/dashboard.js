@@ -19,6 +19,7 @@ export function initDashboard() {
         load();
     });
     document.addEventListener('meals:changed', load);
+    document.addEventListener('goal:changed', load);
     new ResizeObserver(() => data && renderChart(data)).observe($('#chart-plot'));
     load();
 }
@@ -31,7 +32,7 @@ async function load() {
         renderTiles(data);
         renderChart(data);
         renderTable(data);
-        $('#chart-subtitle').textContent = `du ${formatDayShort(data.from)} au ${formatDayShort(data.to)}, objectif ${kcal(data.dailyCalorieGoal)} par jour`;
+        $('#chart-subtitle').textContent = `du ${formatDayShort(data.from)} au ${formatDayShort(data.to)}`;
     } catch (error) {
         $('#tiles').replaceChildren(el('p', {class: 'muted', text: error.message}));
     } finally {
