@@ -1,11 +1,11 @@
 package fr.epita.absolutecinema.itadaki.web;
 
 import fr.epita.absolutecinema.itadaki.service.MealService;
-import fr.epita.absolutecinema.itadaki.web.dto.CorrectionRequest;
-import fr.epita.absolutecinema.itadaki.web.dto.MealDetailResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.MealSummaryResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.PageResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.ReanalyzeRequest;
+import fr.epita.absolutecinema.itadaki.service.dto.CorrectionRequest;
+import fr.epita.absolutecinema.itadaki.service.dto.MealDetailResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.MealSummaryResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.PageResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.ReanalyzeRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

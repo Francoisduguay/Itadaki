@@ -1,4 +1,4 @@
-package fr.epita.absolutecinema.itadaki.web.dto;
+package fr.epita.absolutecinema.itadaki.service.dto;
 
 import fr.epita.absolutecinema.itadaki.domain.AnalysisSource;
 import fr.epita.absolutecinema.itadaki.domain.Confidence;

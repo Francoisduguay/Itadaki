@@ -2,9 +2,9 @@ package fr.epita.absolutecinema.itadaki.service;
 
 import fr.epita.absolutecinema.itadaki.domain.Meal;
 import fr.epita.absolutecinema.itadaki.repository.MealRepository;
-import fr.epita.absolutecinema.itadaki.web.dto.DailyStats;
-import fr.epita.absolutecinema.itadaki.web.dto.DailyStatsResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.SummaryResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.DailyStats;
+import fr.epita.absolutecinema.itadaki.service.dto.DailyStatsResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.SummaryResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

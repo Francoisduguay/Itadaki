@@ -2,11 +2,11 @@ package fr.epita.absolutecinema.itadaki.web;
 
 import fr.epita.absolutecinema.itadaki.service.CalorieCalculator;
 import fr.epita.absolutecinema.itadaki.service.GoalService;
-import fr.epita.absolutecinema.itadaki.web.dto.BodyProfileDto;
-import fr.epita.absolutecinema.itadaki.web.dto.CalorieEstimateResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.GoalResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.ManualGoalRequest;
-import fr.epita.absolutecinema.itadaki.web.dto.PlanGoalRequest;
+import fr.epita.absolutecinema.itadaki.service.dto.BodyProfileDto;
+import fr.epita.absolutecinema.itadaki.service.dto.CalorieEstimateResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.GoalResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.ManualGoalRequest;
+import fr.epita.absolutecinema.itadaki.service.dto.PlanGoalRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -1,8 +1,8 @@
 package fr.epita.absolutecinema.itadaki.web;
 
 import fr.epita.absolutecinema.itadaki.service.StatsService;
-import fr.epita.absolutecinema.itadaki.web.dto.DailyStatsResponse;
-import fr.epita.absolutecinema.itadaki.web.dto.SummaryResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.DailyStatsResponse;
+import fr.epita.absolutecinema.itadaki.service.dto.SummaryResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

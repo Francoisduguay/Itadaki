@@ -1,4 +1,4 @@
-package fr.epita.absolutecinema.itadaki.web.dto;
+package fr.epita.absolutecinema.itadaki.service.dto;
 
 import fr.epita.absolutecinema.itadaki.domain.ActivityLevel;
 import fr.epita.absolutecinema.itadaki.domain.BodyProfile;

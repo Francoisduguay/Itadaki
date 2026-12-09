@@ -139,8 +139,9 @@ src/main/java/fr/epita/absolutecinema/itadaki
 ├── demo/        DemoDataLoader (profil demo)
 ├── domain/      Meal, MealImage, MealAnalysis, IngredientPortion, CalorieGoal, BodyProfile
 ├── repository/  MealRepository, CalorieGoalRepository
-├── service/     MealService, StatsService, GoalService, CalorieCalculator
-└── web/         MealController, StatsController, GoalController, GlobalExceptionHandler, dto/
+├── service/     MealService, StatsService, GoalService, CalorieCalculator,
+│                dto/ (objets échangés avec l'API : requêtes et réponses)
+└── web/         MealController, StatsController, GoalController, GlobalExceptionHandler
 src/main/resources
 ├── application.properties, application-demo.properties
 ├── demo/        photos et analyses du mode démo

@@ -16,7 +16,7 @@ Grouping(g_web, "Couche web (package web)") {
   Application_Component(k_controllers, "Contrôleurs REST\net gestion des erreurs")
 }
 Grouping(g_service, "Couche service (package service)") {
-  Application_Component(k_services, "Services métier\n(repas, statistiques, objectif)")
+  Application_Component(k_services, "Services métier\n(repas, statistiques, objectif)\net objets échangés (dto)")
 }
 Grouping(g_access, "Accès à l'IA et aux données (packages ai et repository)") {
   Application_Component(k_ai, "Client du modèle d'IA\n(Spring AI)")
