@@ -1,13 +1,16 @@
-// "Ma consommation": stat tiles and daily calories chart over the selected period.
-// Everything below the period picker is computed from the same /api/stats/daily slice.
+// "Ma consommation": stat tiles and calories chart over the selected period.
+// The tiles come from /api/stats/daily. Over several days the chart shows one column per
+// day; for today alone it shows one column per meal (from /api/meals).
 import {$, el, svg} from './dom.js';
 import {api} from './api.js';
-import {formatDayLong, formatDayShort, grams, int, isoToday, kcal} from './format.js';
+import {formatDayLong, formatDayShort, formatTime, grams, int, isoToday, kcal} from './format.js';
 import {macroBar} from './macros.js';
 import {bindTooltip} from './tooltip.js';
 
 let days = 7;
 let data = null;
+let todayMeals = null; // the meals of today, only when the period is today alone
+let requestId = 0;
 
 export function initDashboard() {
     const picker = $('#range-picker');
@@ -20,24 +23,49 @@ export function initDashboard() {
     });
     document.addEventListener('meals:changed', load);
     document.addEventListener('goal:changed', load);
-    new ResizeObserver(() => data && renderChart(data)).observe($('#chart-plot'));
+    new ResizeObserver(() => data && renderPlot()).observe($('#chart-plot'));
     load();
 }
 
 async function load() {
     const dashboard = $('#dashboard');
     dashboard.classList.add('is-loading'); // keep the previous render, dimmed, while refetching
+    const id = ++requestId;
     try {
-        data = await api.daily(isoToday(-(days - 1)), isoToday());
+        const [stats, meals] = await Promise.all([
+            api.daily(isoToday(-(days - 1)), isoToday()),
+            days === 1 ? mealsOfToday() : null,
+        ]);
+        if (id !== requestId) return; // a newer period was picked meanwhile
+        data = stats;
+        todayMeals = meals;
         renderTiles(data);
-        renderChart(data);
-        renderTable(data);
-        $('#chart-subtitle').textContent = `du ${formatDayShort(data.from)} au ${formatDayShort(data.to)}`;
+        renderPlot();
+        if (todayMeals) {
+            renderMealTable(todayMeals);
+            $('#chart-title').textContent = 'Calories par repas';
+            $('#chart-subtitle').textContent = formatDayLong(data.to);
+        } else {
+            renderTable(data);
+            $('#chart-title').textContent = 'Calories par jour';
+            $('#chart-subtitle').textContent = `du ${formatDayShort(data.from)} au ${formatDayShort(data.to)}`;
+        }
     } catch (error) {
-        $('#tiles').replaceChildren(el('p', {class: 'muted', text: error.message}));
+        if (id === requestId) $('#tiles').replaceChildren(el('p', {class: 'muted', text: error.message}));
     } finally {
-        dashboard.classList.remove('is-loading');
+        if (id === requestId) dashboard.classList.remove('is-loading');
     }
+}
+
+/** Today's meals, oldest first. */
+async function mealsOfToday() {
+    const page = await api.listMeals({from: isoToday(), to: isoToday(), size: 100});
+    return [...page.content].sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt));
+}
+
+function renderPlot() {
+    if (todayMeals) renderMealChart(todayMeals);
+    else renderChart(data);
 }
 
 function renderTiles({days: list, dailyCalorieGoal: goal}) {
@@ -57,25 +85,30 @@ function renderTiles({days: list, dailyCalorieGoal: goal}) {
         'aria-valuenow': String(today.calories), 'aria-label': "Calories du jour par rapport à l'objectif"},
         el('div', {class: `meter__fill${over > 0 ? ' meter__fill--over' : ''}`, style: `width:${Math.min(100, ratio * 100)}%`}));
 
-    $('#tiles').replaceChildren(
+    // Over today alone, an average per day would only repeat today's total
+    const single = list.length === 1;
+    $('#tiles').classList.toggle('tiles--day', single);
+    $('#tiles').replaceChildren(...[
         tile("Aujourd'hui", int(today.calories), 'kcal', [
             meter,
             over > 0
                 ? el('span', {class: 'tile__status'}, el('span', {'aria-hidden': 'true', text: '▲ '}), `Objectif dépassé de ${kcal(over)}`)
                 : el('span', {class: 'muted small', text: `Reste ${kcal(goal - today.calories)} sur ${kcal(goal)}`}),
         ]),
-        tile('Moyenne par jour', int(Math.round(average)), 'kcal', [
+        single ? null : tile('Moyenne par jour', int(Math.round(average)), 'kcal', [
             el('span', {class: 'muted small', text: tracked.length
                 ? `sur ${tracked.length} jour${tracked.length > 1 ? 's' : ''} renseigné${tracked.length > 1 ? 's' : ''}`
                 : 'aucun repas sur la période'}),
         ]),
         tile('Repas analysés', int(meals), null, [
-            el('span', {class: 'muted small', text: `sur les ${list.length} derniers jours`}),
+            el('span', {class: 'muted small', text: single ? "aujourd'hui" : `sur les ${list.length} derniers jours`}),
         ]),
         el('div', {class: 'tile tile--wide'},
-            meals ? macroBar(totals, {caption: 'Répartition des calories sur la période'})
-                : el('p', {class: 'muted small', text: 'La répartition des macronutriments apparaîtra après votre premier repas.'})),
-    );
+            meals ? macroBar(totals, {caption: single ? "Répartition des calories aujourd'hui" : 'Répartition des calories sur la période'})
+                : el('p', {class: 'muted small', text: single
+                    ? "La répartition des macronutriments apparaîtra après votre premier repas de la journée."
+                    : 'La répartition des macronutriments apparaîtra après votre premier repas.'})),
+    ].filter(Boolean));
 }
 
 function tile(label, value, unit, extra) {
@@ -148,6 +181,66 @@ function renderChart({days: list, dailyCalorieGoal: goal}) {
     plot.replaceChildren(root);
 }
 
+/** Today alone: one column per meal, labelled with its time; the goal is a daily total, so no goal line. */
+function renderMealChart(meals) {
+    const plot = $('#chart-plot');
+    if (!meals.length) {
+        plot.replaceChildren(el('p', {class: 'chart__empty muted',
+            text: "Aucun repas aujourd'hui. Analysez une photo dans l'onglet « Analyser un plat » pour remplir cette journée."}));
+        return;
+    }
+    const width = Math.max(plot.clientWidth, 280);
+    const innerW = width - M.left - M.right;
+    const innerH = HEIGHT - M.top - M.bottom - 16; // room for a second label line: the dish
+
+    const max = Math.max(...meals.map((m) => m.calories)) * 1.08;
+    const step = niceStep(max);
+    const top = Math.ceil(max / step) * step;
+    const y = (v) => M.top + innerH - (v / top) * innerH;
+    // A few meals: keep the columns together in the middle rather than spread across the width
+    const band = Math.min(innerW / meals.length, 140);
+    const start = M.left + (innerW - band * meals.length) / 2;
+    const barW = Math.min(24, band * 0.62);
+
+    const root = svg('svg', {width, height: HEIGHT, viewBox: `0 0 ${width} ${HEIGHT}`, class: 'chart__svg',
+        role: 'img', 'aria-label': `Calories de chacun des ${meals.length} repas d'aujourd'hui`});
+
+    for (let v = 0; v <= top; v += step) {
+        root.append(
+            svg('line', {class: v === 0 ? 'chart__axis' : 'chart__grid', x1: M.left, x2: width - M.right, y1: y(v), y2: y(v)}),
+            svg('text', {class: 'chart__tick', x: M.left - 8, y: y(v) + 4, 'text-anchor': 'end', text: int(v)}));
+    }
+
+    meals.forEach((meal, i) => {
+        const cx = start + band * i + band / 2;
+        const time = formatTime(meal.uploadedAt);
+        const group = svg('g', {class: 'chart__col', tabindex: '0', 'aria-label': `${time}, ${meal.dishName} : ${kcal(meal.calories)}`});
+        group.append(svg('rect', {class: 'chart__hit', x: start + band * i, y: M.top, width: band, height: innerH}));
+        if (meal.calories > 0) {
+            const h = Math.max(2, y(0) - y(meal.calories));
+            group.append(svg('path', {class: 'chart__bar', d: columnPath(cx - barW / 2, y(0), barW, h, Math.min(4, barW / 2, h))}));
+        }
+        root.append(
+            svg('text', {class: 'chart__tick', x: cx, y: HEIGHT - 24, 'text-anchor': 'middle', text: time}),
+            svg('text', {class: 'chart__tick chart__tick--name', x: cx, y: HEIGHT - 8, 'text-anchor': 'middle',
+                text: shorten(meal.dishName, Math.floor((band - 8) / 6))}));
+        bindTooltip(group, `${time}, ${meal.dishName}`, [
+            {value: kcal(meal.calories), label: 'calories', key: 'var(--series-1)'},
+            {value: grams(meal.carbsG), label: 'glucides'},
+            {value: grams(meal.proteinG), label: 'protéines'},
+            {value: grams(meal.fatG), label: 'lipides'},
+        ]);
+        root.append(group);
+    });
+
+    plot.replaceChildren(root);
+}
+
+/** Cuts a label to about `max` characters (11px text is about 6px a character). */
+function shorten(text, max) {
+    return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
+}
+
 function columnPath(x, baseline, w, h, r) {
     const top = baseline - h;
     return `M${x},${baseline} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${baseline} Z`;
@@ -156,6 +249,20 @@ function columnPath(x, baseline, w, h, r) {
 function niceStep(max) {
     for (const s of [100, 250, 500, 1000, 2000, 5000]) if (max / s <= 5) return s;
     return 10000;
+}
+
+function renderMealTable(meals) {
+    $('#chart-table').replaceChildren(el('table', {class: 'table'},
+        el('thead', {}, el('tr', {},
+            ...['Heure', 'Plat', 'Calories', 'Glucides', 'Protéines', 'Lipides'].map((h, i) =>
+                el('th', {scope: 'col', class: i > 1 ? 'num' : null, text: h})))),
+        el('tbody', {}, meals.map((m) => el('tr', {},
+            el('td', {text: formatTime(m.uploadedAt)}),
+            el('td', {text: m.dishName}),
+            el('td', {class: 'num', text: kcal(m.calories)}),
+            el('td', {class: 'num', text: grams(m.carbsG)}),
+            el('td', {class: 'num', text: grams(m.proteinG)}),
+            el('td', {class: 'num', text: grams(m.fatG)}))))));
 }
 
 function renderTable({days: list}) {

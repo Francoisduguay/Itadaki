@@ -77,6 +77,7 @@
                     </p>
                 </div>
                 <div class="segmented" role="radiogroup" aria-label="Période" id="range-picker">
+                    <button type="button" role="radio" aria-checked="false" data-days="1">Aujourd'hui</button>
                     <button type="button" role="radio" aria-checked="true" data-days="7">7 jours</button>
                     <button type="button" role="radio" aria-checked="false" data-days="14">14 jours</button>
                     <button type="button" role="radio" aria-checked="false" data-days="30">30 jours</button>
@@ -85,7 +86,7 @@
             <div class="tiles" id="tiles"></div>
             <figure class="chart" id="daily-chart">
                 <figcaption class="chart__caption">
-                    <span class="chart__title">Calories par jour</span>
+                    <span class="chart__title" id="chart-title">Calories par jour</span>
                     <span class="muted small" id="chart-subtitle"></span>
                 </figcaption>
                 <div class="chart__plot" id="chart-plot"></div>

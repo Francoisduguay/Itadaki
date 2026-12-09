@@ -3,12 +3,14 @@ const decimal = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1});
 const dateTime = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'medium', timeStyle: 'short'});
 const dayLong = new Intl.DateTimeFormat('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
 const dayShort = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'short'});
+const timeOfDay = new Intl.DateTimeFormat('fr-FR', {hour: '2-digit', minute: '2-digit'});
 
 export const kcal = (value) => `${number.format(value ?? 0)} kcal`;
 export const grams = (value) => `${decimal.format(value ?? 0)} g`;
 export const pct = (value) => `${number.format(value ?? 0)} %`;
 export const int = (value) => number.format(value ?? 0);
 export const formatDateTime = (iso) => dateTime.format(new Date(iso));
+export const formatTime = (iso) => timeOfDay.format(new Date(iso));
 
 /** "2026-12-09" (a LocalDate) read as a local date, not as UTC midnight. */
 export function parseLocalDate(isoDate) {

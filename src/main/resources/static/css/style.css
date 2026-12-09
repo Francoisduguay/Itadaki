@@ -643,6 +643,7 @@ textarea { resize: vertical; min-height: 84px; }
     border-left: 1px solid var(--grid);
 }
 
+.tiles--day { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.7fr); }
 .tile:first-child { padding-left: 0; border-left: 0; }
 .tile:last-child { padding-right: 0; }
 .tile--wide { align-content: center; }
@@ -667,10 +668,12 @@ textarea { resize: vertical; min-height: 84px; }
 .chart__caption { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
 .chart__title { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); }
 .chart__plot { width: 100%; min-height: 240px; }
+.chart__empty { display: grid; place-items: center; min-height: 240px; text-align: center; font-size: var(--step--1); }
 .chart__svg { display: block; overflow: visible; font-family: var(--font-text); }
 .chart__grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
 .chart__axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
 .chart__tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart__tick--name { fill: var(--text-primary); }
 .chart__bar { fill: var(--series-1); transition: filter 0.1s; }
 .chart__hit { fill: transparent; }
 .chart__col { outline: none; cursor: default; }
