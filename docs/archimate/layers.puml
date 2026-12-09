@@ -1,0 +1,46 @@
+@startuml
+!include <archimate/Archimate>
+!pragma layout smetana
+skinparam dpi 150
+skinparam defaultFontName "DejaVu Sans"
+skinparam titleFontSize 18
+skinparam shadowing false
+
+title Itadaki : Vue en couches : métier, application, technologie
+
+Business_Actor(user, "Utilisateur")
+Business_Process(p_analyse, "Analyser un repas")
+Business_Process(p_correct, "Corriger une analyse")
+Business_Process(p_follow, "Suivre sa consommation")
+Business_Process(p_goal, "Fixer son objectif\ncalorique")
+Application_Service(s_analyse, "Analyse de photo\npar l'IA")
+Application_Service(s_history, "Historique et\nstatistiques")
+Application_Service(s_goal, "Calcul de l'objectif")
+Application_Component(c_web, "Interface web")
+Application_Component(c_server, "Serveur Itadaki")
+Application_Component(c_ai, "Modèle d'IA\nde vision")
+Technology_SystemSoftware(t_browser, "Navigateur")
+Technology_SystemSoftware(t_spring, "Spring Boot\net Spring AI")
+Technology_SystemSoftware(t_h2, "Base H2")
+Technology_SystemSoftware(t_ollama, "Ollama\n(gemma3:4b)")
+
+Rel_Assignment_Down(user, p_analyse, "")
+Rel_Assignment_Down(user, p_correct, "")
+Rel_Assignment_Down(user, p_follow, "")
+Rel_Assignment_Down(user, p_goal, "")
+Rel_Serving_Up(s_analyse, p_analyse, "")
+Rel_Serving_Up(s_analyse, p_correct, "")
+Rel_Serving_Up(s_history, p_follow, "")
+Rel_Serving_Up(s_goal, p_goal, "")
+Rel_Realization_Up(c_server, s_analyse, "")
+Rel_Realization_Up(c_server, s_history, "")
+Rel_Realization_Up(c_server, s_goal, "")
+Rel_Serving_Up(c_web, user, "")
+Rel_Serving_Left(c_server, c_web, "")
+Rel_Serving_Left(c_ai, c_server, "")
+Rel_Serving_Up(t_browser, c_web, "")
+Rel_Serving_Up(t_spring, c_server, "")
+Rel_Serving_Up(t_ollama, c_ai, "")
+Rel_Serving_Up(t_h2, c_server, "")
+s_analyse -[hidden]down- c_web
+@enduml

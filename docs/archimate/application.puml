@@ -1,0 +1,35 @@
+@startuml
+!include <archimate/Archimate>
+!pragma layout smetana
+skinparam dpi 150
+skinparam defaultFontName "DejaVu Sans"
+skinparam titleFontSize 18
+skinparam shadowing false
+
+title Itadaki : Application et données
+
+Application_Component(c_web, "Interface web")
+Application_Interface(i_api, "API REST")
+Application_Component(c_server, "Serveur Itadaki")
+Application_Component(c_ai, "Modèle d'IA\nde vision")
+Application_Service(s_analyse, "Analyse de photo\npar l'IA")
+Application_Service(s_history, "Historique et\nstatistiques")
+Application_Service(s_goal, "Calcul de l'objectif")
+Application_DataObject(d_meal, "Repas")
+Application_DataObject(d_goal, "Objectif calorique")
+Application_DataObject(d_photo, "Photo")
+Application_DataObject(d_analysis, "Analyses\n(IA ou correction)")
+
+Rel_Serving_Up(i_api, c_web, "")
+Rel_Composition_Up(c_server, i_api, "")
+Rel_Serving_Left(c_ai, c_server, "")
+Rel_Realization_Down(c_server, s_analyse, "")
+Rel_Realization_Down(c_server, s_history, "")
+Rel_Realization_Down(c_server, s_goal, "")
+Rel_Access_w_Down(s_analyse, d_meal, "")
+Rel_Access_r_Down(s_history, d_meal, "")
+Rel_Access_r_Down(s_history, d_goal, "")
+Rel_Access_w_Down(s_goal, d_goal, "")
+Rel_Composition_Down(d_meal, d_photo, "")
+Rel_Composition_Down(d_meal, d_analysis, "")
+@enduml

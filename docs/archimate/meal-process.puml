@@ -1,0 +1,31 @@
+@startuml
+!include <archimate/Archimate>
+!pragma layout smetana
+skinparam dpi 150
+skinparam defaultFontName "DejaVu Sans"
+skinparam titleFontSize 18
+skinparam shadowing false
+
+title Itadaki : Processus : analyser et corriger un repas
+
+Application_Service(s_analyse, "Analyse de photo\npar l'IA")
+Business_Event(e_start, "Un repas\nà enregistrer")
+Business_Process(b_photo, "Envoyer la photo\ndu plat")
+Business_Process(b_estimate, "Estimer le plat,\nles macros et les calories")
+Business_Process(b_check, "Vérifier\nle résultat")
+Junction_Or(j_result, " ")
+Business_Event(e_end, "Repas compté dans\nla consommation")
+Business_Process(b_hint, "Expliquer l'erreur\nà l'IA")
+Business_Process(b_manual, "Corriger les valeurs\nà la main")
+
+Rel_Triggering_Right(e_start, b_photo, "")
+Rel_Triggering_Right(b_photo, b_estimate, "")
+Rel_Triggering_Right(b_estimate, b_check, "")
+Rel_Triggering_Right(b_check, j_result, "")
+Rel_Triggering_Right(j_result, e_end, "juste")
+Rel_Triggering_Down(j_result, b_hint, "plat ou portion faux")
+Rel_Triggering_Down(j_result, b_manual, "valeurs fausses")
+Rel_Triggering_Up(b_hint, b_estimate, "nouvelle analyse")
+Rel_Triggering_Up(b_manual, e_end, "")
+Rel_Serving_Down(s_analyse, b_estimate, "")
+@enduml
