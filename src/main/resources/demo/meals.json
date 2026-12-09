@@ -1,0 +1,615 @@
+[
+  {
+    "photo": "poke.jpg",
+    "daysAgo": 6,
+    "time": "12:45",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Poke Bowl",
+        "ingredients": [
+          {
+            "name": "Saumon cru",
+            "grams": 150.0
+          },
+          {
+            "name": "Avocat",
+            "grams": 50.0
+          },
+          {
+            "name": "Concombre",
+            "grams": 50.0
+          },
+          {
+            "name": "Maïs",
+            "grams": 50.0
+          },
+          {
+            "name": "Haricots verts",
+            "grams": 30.0
+          },
+          {
+            "name": "Algues Nori",
+            "grams": 30.0
+          },
+          {
+            "name": "Edamame",
+            "grams": 20.0
+          },
+          {
+            "name": "Graines de sésame",
+            "grams": 10.0
+          },
+          {
+            "name": "Riz vinaigré",
+            "grams": 30.0
+          }
+        ],
+        "carbsG": 85.0,
+        "proteinG": 35.0,
+        "fatG": 25.0,
+        "calories": 680.0,
+        "modelCalories": 680.0,
+        "caloriesAdjusted": false,
+        "confidence": "HIGH",
+        "healthTip": "Ajoutez une portion de légumes croquants pour augmenter votre apport en fibres et favoriser la satiété!",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "ramen.jpg",
+    "daysAgo": 6,
+    "time": "20:05",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Ramen",
+        "ingredients": [
+          {
+            "name": "Pâtes Ramen",
+            "grams": 150.0
+          },
+          {
+            "name": "Porc (cou) cuit",
+            "grams": 120.0
+          },
+          {
+            "name": "Oignons verts hachés",
+            "grams": 30.0
+          },
+          {
+            "name": "Oeuf poché",
+            "grams": 20.0
+          },
+          {
+            "name": "Huile de sésame",
+            "grams": 15.0
+          },
+          {
+            "name": "Champignons",
+            "grams": 10.0
+          },
+          {
+            "name": "Carottes",
+            "grams": 10.0
+          }
+        ],
+        "carbsG": 75.0,
+        "proteinG": 30.0,
+        "fatG": 35.0,
+        "calories": 735.0,
+        "modelCalories": 950.0,
+        "caloriesAdjusted": true,
+        "confidence": "HIGH",
+        "healthTip": "Pour encourager, n'oubliez pas d'ajouter une portion de légumes à votre repas pour un apport nutritionnel optimal.",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "croissant.jpg",
+    "daysAgo": 5,
+    "time": "08:10",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Petit-déjeuner typique",
+        "ingredients": [
+          {
+            "name": "Croissant",
+            "grams": 120.0
+          },
+          {
+            "name": "Café crème",
+            "grams": 60.0
+          },
+          {
+            "name": "Pain au chocolat",
+            "grams": 80.0
+          },
+          {
+            "name": "Oranges",
+            "grams": 60.0
+          },
+          {
+            "name": "Pommes",
+            "grams": 40.0
+          },
+          {
+            "name": "Jus d'orange",
+            "grams": 30.0
+          }
+        ],
+        "carbsG": 65.0,
+        "proteinG": 15.0,
+        "fatG": 20.0,
+        "calories": 480.0,
+        "modelCalories": 480.0,
+        "caloriesAdjusted": false,
+        "confidence": "HIGH",
+        "healthTip": "Choisissez toujours des céréales complètes pour un apport en fibres plus important.",
+        "userHint": "petit-déjeuner pour une personne : un croissant et un café crème"
+      },
+      {
+        "minutesAfterUpload": 3,
+        "source": "USER_CORRECTION",
+        "dishName": "Croissant et café crème",
+        "ingredients": [
+          {
+            "name": "Croissant",
+            "grams": 60.0
+          },
+          {
+            "name": "Café crème",
+            "grams": 200.0
+          }
+        ],
+        "carbsG": 31.0,
+        "proteinG": 8.0,
+        "fatG": 15.0,
+        "calories": 291.0,
+        "modelCalories": null,
+        "caloriesAdjusted": true,
+        "confidence": null,
+        "healthTip": null,
+        "userHint": "Juste un croissant et un café crème : le reste était sur la table d'à côté."
+      }
+    ]
+  },
+  {
+    "photo": "sushi.jpg",
+    "daysAgo": 5,
+    "time": "13:00",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Sushi et Sashimi",
+        "ingredients": [
+          {
+            "name": "Saumon Sushi",
+            "grams": 120.0
+          },
+          {
+            "name": "Thon Sushi",
+            "grams": 100.0
+          },
+          {
+            "name": "Avocat Sushi",
+            "grams": 80.0
+          },
+          {
+            "name": "Riz Sushi",
+            "grams": 60.0
+          },
+          {
+            "name": "Poisson cru (Sashimi)",
+            "grams": 30.0
+          },
+          {
+            "name": "Concombre (Sauce)",
+            "grams": 30.0
+          },
+          {
+            "name": "Wasabi (Sauce)",
+            "grams": 30.0
+          },
+          {
+            "name": "Gingembre mariné (Sauce)",
+            "grams": 30.0
+          }
+        ],
+        "carbsG": 85.0,
+        "proteinG": 45.0,
+        "fatG": 55.0,
+        "calories": 950.0,
+        "modelCalories": 950.0,
+        "caloriesAdjusted": false,
+        "confidence": "MEDIUM",
+        "healthTip": "Pour profiter au maximum des bienfaits des sushis, privilégiez les options à base de poisson gras comme le saumon, riche en oméga-3.",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "couscous.jpg",
+    "daysAgo": 4,
+    "time": "20:15",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Tajine de Poulet",
+        "ingredients": [
+          {
+            "name": "Semoule de blé",
+            "grams": 150.0
+          },
+          {
+            "name": "Poulet",
+            "grams": 100.0
+          },
+          {
+            "name": "Oignon",
+            "grams": 80.0
+          },
+          {
+            "name": "Tomates",
+            "grams": 60.0
+          },
+          {
+            "name": "Poivrons",
+            "grams": 40.0
+          },
+          {
+            "name": "Huile d'olive",
+            "grams": 20.0
+          },
+          {
+            "name": "Épices (curcuma, gingembre, paprika)",
+            "grams": 10.0
+          }
+        ],
+        "carbsG": 65.0,
+        "proteinG": 30.0,
+        "fatG": 25.0,
+        "calories": 650.0,
+        "modelCalories": 650.0,
+        "caloriesAdjusted": false,
+        "confidence": "MEDIUM",
+        "healthTip": "Pour profiter au maximum des bienfaits des épices, ajoutez une cuillère à café d'huile d'olive à vos plats.",
+        "userHint": null
+      },
+      {
+        "minutesAfterUpload": 3,
+        "source": "AI",
+        "dishName": "Couscous au Poulet",
+        "ingredients": [
+          {
+            "name": "Semoule de blé",
+            "grams": 180.0
+          },
+          {
+            "name": "Cuisses de poulet",
+            "grams": 150.0
+          },
+          {
+            "name": "Oignons",
+            "grams": 100.0
+          },
+          {
+            "name": "Tomates",
+            "grams": 80.0
+          },
+          {
+            "name": "Poivrons",
+            "grams": 60.0
+          },
+          {
+            "name": "Huile d'olive",
+            "grams": 20.0
+          },
+          {
+            "name": "Bouillon de poulet",
+            "grams": 10.0
+          }
+        ],
+        "carbsG": 80.0,
+        "proteinG": 40.0,
+        "fatG": 20.0,
+        "calories": 680.0,
+        "modelCalories": 680.0,
+        "caloriesAdjusted": false,
+        "confidence": "HIGH",
+        "healthTip": "Pour une digestion plus facile, associez ce couscous à une salade verte fraîche.",
+        "userHint": "Ce n'est pas un tajine : c'est un couscous au poulet (semoule, cuisse de poulet, légumes et bouillon)."
+      }
+    ]
+  },
+  {
+    "photo": "omelette.jpg",
+    "daysAgo": 3,
+    "time": "09:00",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Omelette au fromage",
+        "ingredients": [
+          {
+            "name": "Oeufs",
+            "grams": 60.0
+          },
+          {
+            "name": "Fromage râpé",
+            "grams": 30.0
+          },
+          {
+            "name": "Courgette",
+            "grams": 20.0
+          }
+        ],
+        "carbsG": 45.0,
+        "proteinG": 20.0,
+        "fatG": 25.0,
+        "calories": 450.0,
+        "modelCalories": 450.0,
+        "caloriesAdjusted": false,
+        "confidence": "MEDIUM",
+        "healthTip": "Ajoutez des légumes colorés à votre omelette pour un apport nutritionnel maximal!",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "poke.jpg",
+    "daysAgo": 3,
+    "time": "12:30",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Poke Bowl",
+        "ingredients": [
+          {
+            "name": "Saumon cru",
+            "grams": 150.0
+          },
+          {
+            "name": "Avocat",
+            "grams": 50.0
+          },
+          {
+            "name": "Concombre",
+            "grams": 50.0
+          },
+          {
+            "name": "Maïs",
+            "grams": 50.0
+          },
+          {
+            "name": "Haricots verts",
+            "grams": 30.0
+          },
+          {
+            "name": "Algues Nori",
+            "grams": 30.0
+          },
+          {
+            "name": "Edamame",
+            "grams": 20.0
+          },
+          {
+            "name": "Graines de sésame",
+            "grams": 10.0
+          },
+          {
+            "name": "Riz vinaigré",
+            "grams": 30.0
+          }
+        ],
+        "carbsG": 85.0,
+        "proteinG": 35.0,
+        "fatG": 25.0,
+        "calories": 680.0,
+        "modelCalories": 680.0,
+        "caloriesAdjusted": false,
+        "confidence": "HIGH",
+        "healthTip": "Ajoutez une portion de légumes croquants pour augmenter votre apport en fibres et favoriser la satiété!",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "sushi.jpg",
+    "daysAgo": 2,
+    "time": "19:45",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Sushi et Sashimi",
+        "ingredients": [
+          {
+            "name": "Saumon Sushi",
+            "grams": 120.0
+          },
+          {
+            "name": "Thon Sushi",
+            "grams": 100.0
+          },
+          {
+            "name": "Avocat Sushi",
+            "grams": 80.0
+          },
+          {
+            "name": "Riz Sushi",
+            "grams": 60.0
+          },
+          {
+            "name": "Poisson cru (Sashimi)",
+            "grams": 30.0
+          },
+          {
+            "name": "Concombre (Sauce)",
+            "grams": 30.0
+          },
+          {
+            "name": "Wasabi (Sauce)",
+            "grams": 30.0
+          },
+          {
+            "name": "Gingembre mariné (Sauce)",
+            "grams": 30.0
+          }
+        ],
+        "carbsG": 85.0,
+        "proteinG": 45.0,
+        "fatG": 55.0,
+        "calories": 950.0,
+        "modelCalories": 950.0,
+        "caloriesAdjusted": false,
+        "confidence": "MEDIUM",
+        "healthTip": "Pour profiter au maximum des bienfaits des sushis, privilégiez les options à base de poisson gras comme le saumon, riche en oméga-3.",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "omelette.jpg",
+    "daysAgo": 1,
+    "time": "08:30",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Omelette au fromage",
+        "ingredients": [
+          {
+            "name": "Oeufs",
+            "grams": 60.0
+          },
+          {
+            "name": "Fromage râpé",
+            "grams": 30.0
+          },
+          {
+            "name": "Courgette",
+            "grams": 20.0
+          }
+        ],
+        "carbsG": 45.0,
+        "proteinG": 20.0,
+        "fatG": 25.0,
+        "calories": 450.0,
+        "modelCalories": 450.0,
+        "caloriesAdjusted": false,
+        "confidence": "MEDIUM",
+        "healthTip": "Ajoutez des légumes colorés à votre omelette pour un apport nutritionnel maximal!",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "ramen.jpg",
+    "daysAgo": 1,
+    "time": "20:00",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Ramen",
+        "ingredients": [
+          {
+            "name": "Pâtes Ramen",
+            "grams": 150.0
+          },
+          {
+            "name": "Porc (cou) cuit",
+            "grams": 120.0
+          },
+          {
+            "name": "Oignons verts hachés",
+            "grams": 30.0
+          },
+          {
+            "name": "Oeuf poché",
+            "grams": 20.0
+          },
+          {
+            "name": "Huile de sésame",
+            "grams": 15.0
+          },
+          {
+            "name": "Champignons",
+            "grams": 10.0
+          },
+          {
+            "name": "Carottes",
+            "grams": 10.0
+          }
+        ],
+        "carbsG": 75.0,
+        "proteinG": 30.0,
+        "fatG": 35.0,
+        "calories": 735.0,
+        "modelCalories": 950.0,
+        "caloriesAdjusted": true,
+        "confidence": "HIGH",
+        "healthTip": "Pour encourager, n'oubliez pas d'ajouter une portion de légumes à votre repas pour un apport nutritionnel optimal.",
+        "userHint": null
+      }
+    ]
+  },
+  {
+    "photo": "croissant.jpg",
+    "daysAgo": 0,
+    "time": "08:05",
+    "analyses": [
+      {
+        "minutesAfterUpload": 0,
+        "source": "AI",
+        "dishName": "Petit-déjeuner typique",
+        "ingredients": [
+          {
+            "name": "Croissant",
+            "grams": 120.0
+          },
+          {
+            "name": "Café crème",
+            "grams": 60.0
+          },
+          {
+            "name": "Pain au chocolat",
+            "grams": 80.0
+          },
+          {
+            "name": "Oranges",
+            "grams": 60.0
+          },
+          {
+            "name": "Pommes",
+            "grams": 40.0
+          },
+          {
+            "name": "Jus d'orange",
+            "grams": 30.0
+          }
+        ],
+        "carbsG": 65.0,
+        "proteinG": 15.0,
+        "fatG": 20.0,
+        "calories": 480.0,
+        "modelCalories": 480.0,
+        "caloriesAdjusted": false,
+        "confidence": "HIGH",
+        "healthTip": "Choisissez toujours des céréales complètes pour un apport en fibres plus important.",
+        "userHint": "petit-déjeuner pour une personne : un croissant et un café crème"
+      }
+    ]
+  }
+]
