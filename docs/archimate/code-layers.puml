@@ -1,0 +1,42 @@
+@startuml
+!include <archimate/Archimate>
+!pragma layout smetana
+skinparam dpi 150
+skinparam defaultFontName "DejaVu Sans"
+skinparam titleFontSize 18
+skinparam shadowing false
+
+title Itadaki : Architecture en couches du code
+
+Grouping(g_client, "Interface (src/main/resources/static)") {
+  Application_Component(k_page, "Page web\n(HTML, CSS, modules JS)")
+}
+Grouping(g_web, "Couche web (package web)") {
+  Application_Interface(i_api, "API REST")
+  Application_Component(k_controllers, "Contrôleurs REST\net gestion des erreurs")
+}
+Grouping(g_service, "Couche service (package service)") {
+  Application_Component(k_services, "Services métier\n(repas, statistiques, objectif)")
+}
+Grouping(g_access, "Accès à l'IA et aux données (packages ai et repository)") {
+  Application_Component(k_ai, "Client du modèle d'IA\n(Spring AI)")
+  Application_Component(k_repos, "Dépôts\n(Spring Data JPA)")
+}
+Grouping(g_domain, "Domaine (package domain)") {
+  Application_DataObject(k_entities, "Entités JPA\n(repas, analyse, photo, objectif)")
+}
+Grouping(g_infra, "Infrastructure") {
+  Technology_SystemSoftware(t_ollama, "Ollama\n(gemma3:4b)")
+  Technology_SystemSoftware(t_h2, "Base H2")
+}
+
+Rel_Serving_Up(i_api, k_page, "")
+Rel_Composition_Left(k_controllers, i_api, "")
+Rel_Serving_Up(k_services, k_controllers, "")
+Rel_Serving_Up(k_ai, k_services, "")
+Rel_Serving_Up(k_repos, k_services, "")
+Rel_Access_rw_Down(k_services, k_entities, "")
+Rel_Access_rw_Down(k_repos, k_entities, "")
+Rel_Serving_Up(t_ollama, k_ai, "")
+Rel_Serving_Up(t_h2, k_repos, "")
+@enduml
