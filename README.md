@@ -15,8 +15,9 @@ valeurs à la main, et suivre l'évolution de sa consommation.
 - **« Ce n'est pas ça »** : l'utilisateur explique l'erreur ; la photo, la réponse précédente et sa correction
   sont renvoyées au modèle pour une deuxième analyse.
 - **Correction manuelle** des valeurs (les calories sont recalculées depuis les macros si on les laisse vides).
-- **Historique** des photos avec filtre par dates, et pour chaque repas la **chronologie de toutes ses
-  analyses et corrections**.
+- **Historique** des repas affiché **par jour, par semaine ou par mois** (navigation de période en période,
+  total de calories et moyenne de la période, repas regroupés par jour), et pour chaque repas la
+  **chronologie de toutes ses analyses et corrections**.
 - **Tableau de bord** sur 7, 14 ou 30 jours : calories du jour face à l'objectif quotidien, moyenne par jour,
   nombre de repas, répartition de l'énergie entre glucides, protéines et lipides, graphique des calories
   par jour (avec infobulles et vue tableau).
