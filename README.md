@@ -33,6 +33,8 @@ valeurs à la main, et suivre l'évolution de sa consommation.
 - **Contrôle de cohérence des calories** : si les calories annoncées par le modèle s'écartent de plus de 15 %
   de celles qu'on calcule à partir de ses propres macros (4 kcal/g de glucides et de protéines, 9 kcal/g de
   lipides — facteurs d'Atwater), elles sont recalculées et l'écart est affiché.
+- **Interface en trois onglets** : « Analyser un plat », « Ma consommation » et « Historique ». L'adresse
+  garde l'onglet ouvert (`#consommation`, `#historique`) ou le repas affiché (`#meal/42`).
 - **API REST documentée avec Swagger**, base **H2** consultable depuis la console web.
 
 ## Stack technique
