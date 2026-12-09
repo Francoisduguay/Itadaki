@@ -16,13 +16,9 @@ let anchor = startOfDay(new Date()); // any day inside the displayed period
 let requestId = 0;
 
 export function initHistory() {
-    const picker = $('#history-mode');
-    picker.addEventListener('click', (e) => {
+    $('#history-mode').addEventListener('click', (e) => {
         const button = e.target.closest('button[data-mode]');
-        if (!button) return;
-        mode = button.dataset.mode;
-        picker.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b === button)));
-        load();
+        if (button) setMode(button.dataset.mode);
     });
     $('#period-prev').addEventListener('click', () => shift(-1));
     $('#period-next').addEventListener('click', () => shift(1));
@@ -32,6 +28,14 @@ export function initHistory() {
     });
     document.addEventListener('meals:changed', load);
     document.addEventListener('meal:shown', markSelected);
+    load();
+}
+
+function setMode(newMode, day = anchor) {
+    mode = newMode;
+    anchor = day;
+    $('#history-mode').querySelectorAll('button')
+        .forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === newMode)));
     load();
 }
 
@@ -87,7 +91,7 @@ async function load() {
     try {
         const meals = await fetchAll(toIsoDate(period.start), toIsoDate(period.end));
         if (id !== requestId) return; // a newer request was made meanwhile
-        render(meals);
+        render(meals, period);
     } catch (error) {
         if (id === requestId) $('#period-summary').textContent = error.message;
     } finally {
@@ -107,48 +111,101 @@ async function fetchAll(from, to) {
 
 // ---------- Rendering ----------
 
-function render(meals) {
-    const total = meals.reduce((sum, m) => sum + m.calories, 0);
+const WEEKDAYS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
+const weekdayShort = new Intl.DateTimeFormat('fr-FR', {weekday: 'short'});
+
+function render(meals, period) {
     const byDay = groupByDay(meals);
+    const total = meals.reduce((sum, m) => sum + m.calories, 0);
     $('#period-summary').textContent = meals.length
         ? `${meals.length} repas · ${kcal(total)}` + (mode === 'day' ? ''
-            : ` · ${kcal(Math.round(total / byDay.length))} par jour renseigné en moyenne`)
+            : ` · ${kcal(Math.round(total / byDay.size))} par jour renseigné en moyenne`)
         : '';
-    $('#history-empty').hidden = meals.length > 0;
 
     const container = $('#history-groups');
     if (mode === 'day') {
-        container.replaceChildren(...byDay.map(({items}) => grid(items))); // one day: meals in the order eaten
+        $('#history-empty').hidden = meals.length > 0;
+        container.replaceChildren(...[...byDay.values()].map(grid));
     } else {
-        container.replaceChildren(...byDay.map(({day, items}) => el('section', {class: 'day-group'},
-            el('div', {class: 'day-group__head'},
-                el('h4', {class: 'day-group__title', text: capitalize(formatDayLong(day))}),
-                el('span', {class: 'muted small',
-                    text: `${items.length} repas · ${kcal(items.reduce((s, m) => s + m.calories, 0))}`})),
-            grid(items))));
+        // the calendar is shown even when empty, so the period stays readable
+        $('#history-empty').hidden = true;
+        container.replaceChildren(mode === 'week' ? weekView(period, byDay) : monthView(period, byDay));
     }
     markSelected();
 }
 
-/** [{day: 'yyyy-MM-dd', items: [...]}], newest day first, meals in the order they were eaten. */
+/** Map 'yyyy-MM-dd' -> meals of that day, in the order they were eaten. */
 function groupByDay(meals) {
     const days = new Map();
-    for (const meal of meals) {
+    for (const meal of [...meals].sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt))) {
         const day = toIsoDate(new Date(meal.uploadedAt));
         if (!days.has(day)) days.set(day, []);
         days.get(day).push(meal);
     }
-    return [...days.entries()]
-        .sort(([a], [b]) => b.localeCompare(a))
-        .map(([day, items]) => ({day, items: items.sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt))}));
+    return days;
+}
+
+const dayTotal = (items) => items.reduce((s, m) => s + m.calories, 0);
+
+/** Clickable day heading: opens the day view for that date. */
+function dayButton(date, children, className) {
+    return el('button', {type: 'button', class: className,
+        'aria-label': `Voir le ${formatDayLong(toIsoDate(date))}`,
+        onClick: () => setMode('day', date)}, ...children);
+}
+
+function weekView({start}, byDay) {
+    const today = toIsoDate(new Date());
+    const columns = [];
+    for (let i = 0; i < 7; i++) {
+        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const iso = toIsoDate(date);
+        const items = byDay.get(iso) ?? [];
+        columns.push(el('section', {class: `cal-day${iso === today ? ' cal-day--today' : ''}`},
+            dayButton(date, [
+                el('span', {class: 'cal-day__name', text: capitalize(weekdayShort.format(date))}),
+                el('span', {class: 'cal-day__number', text: String(date.getDate())}),
+                el('span', {class: 'cal-day__total', text: items.length ? kcal(dayTotal(items)) : '—'}),
+            ], 'cal-day__head'),
+            items.length
+                ? el('ul', {class: 'cal-day__meals'}, items.map((m) => el('li', {}, compactCard(m))))
+                : null));
+    }
+    return el('div', {class: 'calendar-scroll'}, el('div', {class: 'calendar-week'}, columns));
+}
+
+function monthView({start, end}, byDay) {
+    const today = toIsoDate(new Date());
+    const first = new Date(start);
+    first.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // Monday on or before the 1st
+    const last = new Date(end);
+    last.setDate(end.getDate() + (6 - ((end.getDay() + 6) % 7))); // Sunday on or after the last day
+
+    const cells = WEEKDAYS.map((d) => el('div', {class: 'cal-weekday', text: d}));
+    for (let date = new Date(first); date <= last; date.setDate(date.getDate() + 1)) {
+        const day = new Date(date);
+        const iso = toIsoDate(day);
+        const inMonth = day.getMonth() === start.getMonth();
+        const items = inMonth ? byDay.get(iso) ?? [] : [];
+        const classes = ['cal-cell', inMonth ? '' : 'cal-cell--outside', iso === today ? 'cal-cell--today' : ''];
+        cells.push(el('div', {class: classes.filter(Boolean).join(' ')},
+            inMonth
+                ? dayButton(day, [
+                    el('span', {class: 'cal-cell__number', text: String(day.getDate())}),
+                    items.length ? el('span', {class: 'cal-cell__total', text: kcal(dayTotal(items))}) : null,
+                ], 'cal-cell__head')
+                : el('span', {class: 'cal-cell__number', text: String(day.getDate())}),
+            items.length ? thumbs(items, day) : null));
+    }
+    return el('div', {class: 'calendar-scroll'}, el('div', {class: 'calendar-month'}, cells));
 }
 
 function grid(meals) {
     return el('ul', {class: 'meal-grid'}, meals.map(card));
 }
 
+/** Large card (day view). */
 function card(meal) {
-    const eatenAt = new Date(meal.uploadedAt);
     return el('li', {},
         el('button', {
             type: 'button', class: 'meal-card', dataset: {mealId: meal.id},
@@ -159,13 +216,57 @@ function card(meal) {
         el('span', {class: 'meal-card__body'},
             el('span', {class: 'meal-card__name', text: meal.dishName}),
             el('span', {class: 'meal-card__kcal', text: `${int(meal.calories)} kcal`}),
-            // the day is given by the period or the day heading: only the time is shown
-            el('span', {class: 'meal-card__date muted', text: time.format(eatenAt)}),
-            meal.correctedByUser || meal.analysisCount > 1
-                ? el('span', {class: 'meal-card__badges'},
-                    meal.correctedByUser ? el('span', {class: 'badge', text: 'Corrigé'}) : null,
-                    meal.analysisCount > 1 ? el('span', {class: 'badge', text: `${meal.analysisCount} analyses`}) : null)
-                : null)));
+            el('span', {class: 'meal-card__date muted', text: time.format(new Date(meal.uploadedAt))}),
+            badges(meal))));
+}
+
+/** Compact row stacked in a week column: stays short even with many meals a day. */
+function compactCard(meal) {
+    return el('button', {
+        type: 'button', class: 'cal-meal', dataset: {mealId: meal.id},
+        title: meal.dishName,
+        'aria-label': `${meal.dishName}, ${int(meal.calories)} kcal, ${formatDateTime(meal.uploadedAt)}`,
+        onClick: () => open(meal.id),
+    },
+    el('img', {class: 'cal-meal__photo', src: meal.imageUrl, alt: '', loading: 'lazy'}),
+    el('span', {class: 'cal-meal__meta'},
+        el('span', {class: 'muted', text: time.format(new Date(meal.uploadedAt))}),
+        el('strong', {text: `${int(meal.calories)} kcal`})),
+    meal.correctedByUser || meal.analysisCount > 1
+        ? el('span', {class: 'cal-meal__flag', title: meal.correctedByUser ? 'Corrigé' : `${meal.analysisCount} analyses`,
+            'aria-hidden': 'true', text: meal.correctedByUser ? '✎' : '↻'})
+        : null,
+    // full column width for the name, the photo and figures sit above it
+    el('span', {class: 'cal-meal__name', text: meal.dishName}));
+}
+
+const MAX_THUMBS = 6;
+
+/** Thumbnails of a month cell; past MAX_THUMBS, a "+N" button opens the day view. */
+function thumbs(items, day) {
+    const shown = items.length > MAX_THUMBS ? items.slice(0, MAX_THUMBS - 1) : items;
+    const rest = items.length - shown.length;
+    return el('div', {class: 'cal-cell__thumbs'}, shown.map(thumb),
+        rest > 0 ? el('button', {type: 'button', class: 'cal-thumb cal-thumb--more', text: `+${rest}`,
+            'aria-label': `${rest} autres repas : voir le ${formatDayLong(toIsoDate(day))}`,
+            onClick: () => setMode('day', day)}) : null);
+}
+
+/** Thumbnail in a month cell. */
+function thumb(meal) {
+    return el('button', {
+        type: 'button', class: 'cal-thumb', dataset: {mealId: meal.id},
+        title: `${time.format(new Date(meal.uploadedAt))} · ${meal.dishName} · ${int(meal.calories)} kcal`,
+        'aria-label': `${meal.dishName}, ${int(meal.calories)} kcal, ${formatDateTime(meal.uploadedAt)}`,
+        onClick: () => open(meal.id),
+    }, el('img', {src: meal.imageUrl, alt: '', loading: 'lazy'}));
+}
+
+function badges(meal) {
+    if (!meal.correctedByUser && meal.analysisCount < 2) return null;
+    return el('span', {class: 'meal-card__badges'},
+        meal.correctedByUser ? el('span', {class: 'badge', text: 'Corrigé'}) : null,
+        meal.analysisCount > 1 ? el('span', {class: 'badge', text: `${meal.analysisCount} analyses`}) : null);
 }
 
 async function open(id) {
@@ -178,7 +279,7 @@ async function open(id) {
 
 function markSelected() {
     const selected = shownMealId();
-    document.querySelectorAll('.meal-card').forEach((node) =>
-        node.classList.toggle('meal-card--selected', Number(node.dataset.mealId) === selected));
+    document.querySelectorAll('#history-groups [data-meal-id]').forEach((node) =>
+        node.classList.toggle('is-selected', Number(node.dataset.mealId) === selected));
 }
 
