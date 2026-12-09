@@ -1,18 +1,27 @@
-// Renders one meal (photo, dish, calories, macros, ingredients, tip) in the side panel.
+// Renders one meal (photo, dish, calories, macros, ingredients, tip) in the meal panel.
 import {$, el} from './dom.js';
 import {CONFIDENCE_LABELS, formatDateTime, grams, int, kcal} from './format.js';
 import {macroBar} from './macros.js';
 import {mealActions} from './meal-actions.js';
+import {activeTab} from './tabs.js';
 
 const panel = () => $('#meal-panel');
+const slotOf = (tab) => $(`#panel-${tab} .meal-slot`);
 
-export function showMeal(meal, {scroll = true} = {}) {
+/**
+ * Shows a meal in the given tab (by default the current one, or the history when
+ * the current tab has no room for a meal). There is one panel: it moves between tabs.
+ */
+export function showMeal(meal, {scroll = true, tab} = {}) {
+    const target = tab ?? (slotOf(activeTab()) ? activeTab() : 'historique');
     const node = panel();
+    slotOf(target).append(node);
     node.replaceChildren(renderMeal(meal));
     node.hidden = false;
     node.dataset.mealId = meal.id;
-    history.replaceState(null, '', `#meal/${meal.id}`);
     document.dispatchEvent(new CustomEvent('meal:shown'));
+    if (target !== activeTab()) return;
+    history.replaceState(null, '', `#meal/${meal.id}`);
     if (scroll) node.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
@@ -21,7 +30,7 @@ export function closeMeal() {
     node.hidden = true;
     node.replaceChildren();
     delete node.dataset.mealId;
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', `#${activeTab()}`);
     document.dispatchEvent(new CustomEvent('meal:shown'));
 }
 

@@ -72,7 +72,7 @@ export function initUpload() {
             stop();
             form.reset();
             resetPreview();
-            showMeal(meal);
+            showMeal(meal, {tab: 'analyser'}); // the result stays here even if the user went to another tab
             notifyMealsChanged();
         } catch (error) {
             stop();

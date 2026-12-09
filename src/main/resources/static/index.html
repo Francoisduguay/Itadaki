@@ -15,6 +15,14 @@
         <span class="brand__name">Itadaki</span>
         <span class="brand__jp" lang="ja">いただきます</span>
     </a>
+    <div class="tabs" role="tablist" aria-label="Parties de l'application" id="tabs">
+        <button type="button" class="tab" role="tab" id="tab-analyser" aria-controls="panel-analyser"
+                aria-selected="true" data-tab="analyser">Analyser un plat</button>
+        <button type="button" class="tab" role="tab" id="tab-consommation" aria-controls="panel-consommation"
+                aria-selected="false" tabindex="-1" data-tab="consommation">Ma consommation</button>
+        <button type="button" class="tab" role="tab" id="tab-historique" aria-controls="panel-historique"
+                aria-selected="false" tabindex="-1" data-tab="historique">Historique</button>
+    </div>
     <nav class="masthead__links" aria-label="Outils">
         <a href="/swagger-ui.html" target="_blank" rel="noopener">API (Swagger)</a>
         <a href="/h2-console" target="_blank" rel="noopener">Base H2</a>
@@ -22,85 +30,96 @@
 </header>
 
 <main class="layout">
-    <section class="hero" id="upload-card" aria-labelledby="upload-title">
-        <form id="upload-form" class="upload" novalidate>
-            <label class="plate dropzone" id="dropzone">
-                <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/webp"
-                       class="visually-hidden" required>
-                <img id="preview" class="plate__photo dropzone__preview" alt="Aperçu de la photo" hidden>
-                <span class="plate__empty" id="dropzone-empty">
-                    <strong>Choisir une photo</strong>
-                    <span>ou la glisser ici</span>
-                </span>
-            </label>
-            <div class="hero__text">
-                <h1 id="upload-title" class="hero__title">Qu'y a-t-il dans votre assiette&nbsp;?</h1>
-                <p class="hero__lead">Prenez votre plat en photo. L'IA, qui tourne sur cet ordinateur, reconnaît le plat
-                    et estime ses glucides, protéines, lipides et calories.</p>
-                <label class="field">
-                    <span class="field__label">Une précision pour l'IA <span class="muted">(facultatif)</span></span>
-                    <input type="text" id="hint-input" name="hint" maxlength="500"
-                           placeholder="ex. lasagnes végétariennes, demi-portion">
+    <div class="tab-panel" role="tabpanel" id="panel-analyser" aria-labelledby="tab-analyser">
+        <section class="hero" id="upload-card" aria-labelledby="upload-title">
+            <form id="upload-form" class="upload" novalidate>
+                <label class="plate dropzone" id="dropzone">
+                    <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/webp"
+                           class="visually-hidden" required>
+                    <img id="preview" class="plate__photo dropzone__preview" alt="Aperçu de la photo" hidden>
+                    <span class="plate__empty" id="dropzone-empty">
+                        <strong>Choisir une photo</strong>
+                        <span>ou la glisser ici</span>
+                    </span>
                 </label>
-                <div class="hero__actions">
-                    <button type="submit" class="button button--primary" id="upload-button" disabled>Analyser la photo</button>
-                    <span class="muted small">JPEG, PNG ou WebP, 10&nbsp;Mo maximum</span>
+                <div class="hero__text">
+                    <h1 id="upload-title" class="hero__title">Qu'y a-t-il dans votre assiette&nbsp;?</h1>
+                    <p class="hero__lead">Prenez votre plat en photo. L'IA, qui tourne sur cet ordinateur, reconnaît le plat
+                        et estime ses glucides, protéines, lipides et calories.</p>
+                    <label class="field">
+                        <span class="field__label">Une précision pour l'IA <span class="muted">(facultatif)</span></span>
+                        <input type="text" id="hint-input" name="hint" maxlength="500"
+                               placeholder="ex. lasagnes végétariennes, demi-portion">
+                    </label>
+                    <div class="hero__actions">
+                        <button type="submit" class="button button--primary" id="upload-button" disabled>Analyser la photo</button>
+                        <span class="muted small">JPEG, PNG ou WebP, 10&nbsp;Mo maximum</span>
+                    </div>
+                    <div id="upload-status" class="status" aria-live="polite" hidden></div>
                 </div>
-                <div id="upload-status" class="status" aria-live="polite" hidden></div>
-            </div>
-        </form>
-    </section>
+            </form>
+        </section>
 
-    <section class="tray tray--raised meal-panel" id="meal-panel" aria-live="polite" hidden></section>
+        <!-- The open meal is shown in the tab it was opened from (moved here or in the history) -->
+        <div class="meal-slot">
+            <section class="tray tray--raised meal-panel" id="meal-panel" aria-live="polite" hidden></section>
+        </div>
+    </div>
 
-    <section class="tray dashboard" id="dashboard" aria-labelledby="dashboard-title">
-        <div class="section-head">
-            <div class="dashboard__intro">
-                <h2 id="dashboard-title" class="section-title">Ma consommation</h2>
-                <p class="goal-line">
-                    <span id="goal-text"></span>
-                    <button type="button" class="button button--small goal-line__button" id="goal-open" aria-haspopup="dialog">Modifier l'objectif</button>
-                </p>
+    <div class="tab-panel" role="tabpanel" id="panel-consommation" aria-labelledby="tab-consommation" hidden>
+        <section class="tray dashboard" id="dashboard" aria-labelledby="dashboard-title">
+            <div class="section-head">
+                <div class="dashboard__intro">
+                    <h2 id="dashboard-title" class="section-title">Ma consommation</h2>
+                    <p class="goal-line">
+                        <span id="goal-text"></span>
+                        <button type="button" class="button button--small goal-line__button" id="goal-open" aria-haspopup="dialog">Modifier l'objectif</button>
+                    </p>
+                </div>
+                <div class="segmented" role="radiogroup" aria-label="Période" id="range-picker">
+                    <button type="button" role="radio" aria-checked="true" data-days="7">7 jours</button>
+                    <button type="button" role="radio" aria-checked="false" data-days="14">14 jours</button>
+                    <button type="button" role="radio" aria-checked="false" data-days="30">30 jours</button>
+                </div>
             </div>
-            <div class="segmented" role="radiogroup" aria-label="Période" id="range-picker">
-                <button type="button" role="radio" aria-checked="true" data-days="7">7 jours</button>
-                <button type="button" role="radio" aria-checked="false" data-days="14">14 jours</button>
-                <button type="button" role="radio" aria-checked="false" data-days="30">30 jours</button>
-            </div>
-        </div>
-        <div class="tiles" id="tiles"></div>
-        <figure class="chart" id="daily-chart">
-            <figcaption class="chart__caption">
-                <span class="chart__title">Calories par jour</span>
-                <span class="muted small" id="chart-subtitle"></span>
-            </figcaption>
-            <div class="chart__plot" id="chart-plot"></div>
-            <details class="chart__table">
-                <summary>Voir les données</summary>
-                <div id="chart-table"></div>
-            </details>
-        </figure>
-    </section>
+            <div class="tiles" id="tiles"></div>
+            <figure class="chart" id="daily-chart">
+                <figcaption class="chart__caption">
+                    <span class="chart__title">Calories par jour</span>
+                    <span class="muted small" id="chart-subtitle"></span>
+                </figcaption>
+                <div class="chart__plot" id="chart-plot"></div>
+                <details class="chart__table">
+                    <summary>Voir les données</summary>
+                    <div id="chart-table"></div>
+                </details>
+            </figure>
+        </section>
 
-    <section class="history" id="history" aria-labelledby="history-title">
-        <div class="section-head">
-            <h2 id="history-title" class="section-title">Historique des repas</h2>
-            <div class="segmented" role="radiogroup" aria-label="Affichage de l'historique" id="history-mode">
-                <button type="button" role="radio" aria-checked="false" data-mode="day">Jour</button>
-                <button type="button" role="radio" aria-checked="true" data-mode="week">Semaine</button>
-                <button type="button" role="radio" aria-checked="false" data-mode="month">Mois</button>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-historique" aria-labelledby="tab-historique" hidden>
+        <div class="meal-slot"></div>
+        <section class="history" id="history" aria-labelledby="history-title">
+            <div class="section-head">
+                <h2 id="history-title" class="section-title">Historique des repas</h2>
+                <div class="segmented" role="radiogroup" aria-label="Affichage de l'historique" id="history-mode">
+                    <button type="button" role="radio" aria-checked="false" data-mode="day">Jour</button>
+                    <button type="button" role="radio" aria-checked="true" data-mode="week">Semaine</button>
+                    <button type="button" role="radio" aria-checked="false" data-mode="month">Mois</button>
+                </div>
             </div>
-        </div>
-        <div class="period-nav">
-            <button type="button" class="button button--small button--icon" id="period-prev" aria-label="Période précédente">‹</button>
-            <h3 class="period-nav__label" id="period-label" aria-live="polite"></h3>
-            <button type="button" class="button button--small button--icon" id="period-next" aria-label="Période suivante">›</button>
-            <button type="button" class="button button--small" id="period-today">Aujourd'hui</button>
-            <p class="period-nav__summary" id="period-summary"></p>
-        </div>
-        <div class="history-groups" id="history-groups"></div>
-        <p class="empty muted" id="history-empty" hidden>Aucun repas sur cette période.</p>
-    </section>
+            <div class="period-nav">
+                <button type="button" class="button button--small button--icon" id="period-prev" aria-label="Période précédente">‹</button>
+                <h3 class="period-nav__label" id="period-label" aria-live="polite"></h3>
+                <button type="button" class="button button--small button--icon" id="period-next" aria-label="Période suivante">›</button>
+                <button type="button" class="button button--small" id="period-today">Aujourd'hui</button>
+                <p class="period-nav__summary" id="period-summary"></p>
+            </div>
+            <div class="history-groups" id="history-groups"></div>
+            <p class="empty muted" id="history-empty" hidden>Aucun repas sur cette période.</p>
+        </section>
+    </div>
 </main>
 
 <dialog class="goal-dialog" id="goal-dialog" aria-labelledby="goal-dialog-title">
