@@ -4,7 +4,7 @@
 import {$, el, svg} from './dom.js';
 import {api} from './api.js';
 import {formatDayLong, formatDayShort, formatTime, grams, int, isoToday, kcal} from './format.js';
-import {macroBar} from './macros.js';
+import {MACROS, macroBar} from './macros.js';
 import {bindTooltip} from './tooltip.js';
 
 let days = 7;
@@ -147,27 +147,19 @@ function renderChart({days: list, dailyCalorieGoal: goal}) {
             svg('text', {class: 'chart__tick', x: M.left - 8, y: y(v) + 4, 'text-anchor': 'end', text: int(v)}));
     }
 
-    // Columns: 4px rounded data end, square at the baseline
+    // Columns split by macro: 4px rounded data end, square at the baseline
     list.forEach((d, i) => {
         const cx = M.left + band * i + band / 2;
         const group = svg('g', {class: 'chart__col', tabindex: '0',
             'aria-label': `${formatDayLong(d.date)} : ${d.meals ? kcal(d.calories) : 'aucun repas'}`});
         group.append(svg('rect', {class: 'chart__hit', x: M.left + band * i, y: M.top, width: band, height: innerH}));
-        if (d.calories > 0) {
-            const h = Math.max(2, y(0) - y(d.calories));
-            group.append(svg('path', {class: 'chart__bar', d: columnPath(cx - barW / 2, y(0), barW, h, Math.min(4, barW / 2, h))}));
-        }
+        if (d.calories > 0) group.append(...stackedColumn(cx, barW, d, y));
         if (i % labelEvery === (list.length - 1) % labelEvery) {
             root.append(svg('text', {class: 'chart__tick', x: cx, y: HEIGHT - 8, 'text-anchor': 'middle',
                 text: d.date === isoToday() ? "Auj." : formatDayShort(d.date)}));
         }
         bindTooltip(group, formatDayLong(d.date), d.meals
-            ? [
-                {value: kcal(d.calories), label: `${d.meals} repas`, key: 'var(--series-1)'},
-                {value: grams(d.carbsG), label: 'glucides'},
-                {value: grams(d.proteinG), label: 'protéines'},
-                {value: grams(d.fatG), label: 'lipides'},
-            ]
+            ? [{value: kcal(d.calories), label: `${d.meals} repas`}, ...macroRows(d)]
             : [{value: '—', label: 'aucun repas'}]);
         root.append(group);
     });
@@ -216,24 +208,53 @@ function renderMealChart(meals) {
         const time = formatTime(meal.uploadedAt);
         const group = svg('g', {class: 'chart__col', tabindex: '0', 'aria-label': `${time}, ${meal.dishName} : ${kcal(meal.calories)}`});
         group.append(svg('rect', {class: 'chart__hit', x: start + band * i, y: M.top, width: band, height: innerH}));
-        if (meal.calories > 0) {
-            const h = Math.max(2, y(0) - y(meal.calories));
-            group.append(svg('path', {class: 'chart__bar', d: columnPath(cx - barW / 2, y(0), barW, h, Math.min(4, barW / 2, h))}));
-        }
+        if (meal.calories > 0) group.append(...stackedColumn(cx, barW, meal, y));
         root.append(
             svg('text', {class: 'chart__tick', x: cx, y: HEIGHT - 24, 'text-anchor': 'middle', text: time}),
             svg('text', {class: 'chart__tick chart__tick--name', x: cx, y: HEIGHT - 8, 'text-anchor': 'middle',
                 text: shorten(meal.dishName, Math.floor((band - 8) / 6))}));
-        bindTooltip(group, `${time}, ${meal.dishName}`, [
-            {value: kcal(meal.calories), label: 'calories', key: 'var(--series-1)'},
-            {value: grams(meal.carbsG), label: 'glucides'},
-            {value: grams(meal.proteinG), label: 'protéines'},
-            {value: grams(meal.fatG), label: 'lipides'},
-        ]);
+        bindTooltip(group, `${time}, ${meal.dishName}`, [{value: kcal(meal.calories), label: 'calories'}, ...macroRows(meal)]);
         root.append(group);
     });
 
     plot.replaceChildren(root);
+}
+
+const SEGMENT_GAP = 2; // surface gap between two stacked segments
+
+/**
+ * A column as tall as the calories, split by the energy share of each macro
+ * (carbohydrates at the base, then proteins, then fats, as in the macro bar).
+ * Only the top segment gets the rounded data end.
+ */
+function stackedColumn(cx, barW, values, y) {
+    const x = cx - barW / 2;
+    const height = Math.max(2, y(0) - y(values.calories));
+    const energy = MACROS.map((m) => (values[m.key] ?? 0) * m.factor);
+    const total = energy.reduce((a, b) => a + b, 0);
+    if (!total) { // calories without macros: a plain neutral column
+        return [svg('path', {class: 'chart__bar chart__bar--plain', d: columnPath(x, y(0), barW, height, Math.min(4, barW / 2, height))})];
+    }
+    const heights = energy.map((e) => (height * e) / total);
+    const topIndex = heights.findLastIndex((h) => h > 0);
+    const segments = [];
+    let base = y(0);
+    heights.forEach((h, i) => {
+        if (h <= 0) return;
+        const top = i === topIndex;
+        const drawn = top ? h : h - SEGMENT_GAP;
+        if (drawn >= 0.5) {
+            segments.push(svg('path', {class: 'chart__bar', style: `fill:${MACROS[i].css}`,
+                d: columnPath(x, base, barW, drawn, top ? Math.min(4, barW / 2, drawn) : 0)}));
+        }
+        base -= h;
+    });
+    return segments;
+}
+
+/** Tooltip rows of the macros, keyed with their colour. */
+function macroRows(values) {
+    return MACROS.map((m) => ({value: grams(values[m.key]), label: m.name.toLowerCase(), key: m.css}));
 }
 
 /** Cuts a label to about `max` characters (11px text is about 6px a character). */

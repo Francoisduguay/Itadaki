@@ -675,6 +675,9 @@ textarea { resize: vertical; min-height: 84px; }
 .chart__tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
 .chart__tick--name { fill: var(--text-primary); }
 .chart__bar { fill: var(--series-1); transition: filter 0.1s; }
+.chart__bar--plain { fill: var(--axis); }
+.chart__legend { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: 16px; font-size: var(--step--1); }
+.chart__legend li { display: flex; align-items: center; gap: 6px; }
 .chart__hit { fill: transparent; }
 .chart__col { outline: none; cursor: default; }
 .chart__col:hover .chart__hit, .chart__col:focus-visible .chart__hit { fill: var(--surface-2); }
@@ -898,7 +901,7 @@ textarea { resize: vertical; min-height: 84px; }
 .tooltip__row { display: flex; align-items: center; gap: 6px; }
 .tooltip__row strong { font-variant-numeric: tabular-nums; }
 .tooltip__label { color: var(--text-secondary); }
-.tooltip__key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+.tooltip__key { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 
 /* ---------- Footer ---------- */
 
