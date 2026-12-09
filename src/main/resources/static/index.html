@@ -51,6 +51,21 @@
 
         <section class="card meal-panel" id="meal-panel" aria-live="polite" hidden></section>
     </div>
+
+    <section class="card" id="history" aria-labelledby="history-title">
+        <div class="section-head">
+            <h2 id="history-title" class="card__title">Historique des repas</h2>
+            <form class="filters" id="history-filters">
+                <label class="filters__field">Du <input type="date" id="history-from" name="from"></label>
+                <label class="filters__field">au <input type="date" id="history-to" name="to"></label>
+                <button type="reset" class="button button--small">Tout afficher</button>
+            </form>
+        </div>
+        <p class="muted" id="history-count" aria-live="polite"></p>
+        <ul class="meal-grid" id="history-list"></ul>
+        <p class="empty muted" id="history-empty" hidden>Aucun repas pour l'instant : analysez votre première assiette !</p>
+        <button type="button" class="button load-more" id="history-more" hidden>Afficher plus</button>
+    </section>
 </main>
 
 <footer class="footer">

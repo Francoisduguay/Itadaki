@@ -2,9 +2,11 @@ import {api} from './api.js';
 import {showError} from './busy.js';
 import {$} from './dom.js';
 import {closeMeal, showMeal} from './meal-view.js';
+import {initHistory} from './history.js';
 import {initUpload} from './upload.js';
 
 initUpload();
+initHistory();
 
 /** Deep link: /#meal/42 opens meal 42. */
 async function openFromHash() {

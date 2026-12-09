@@ -2,6 +2,7 @@
 import {$, el} from './dom.js';
 import {CONFIDENCE_LABELS, formatDateTime, grams, int, kcal} from './format.js';
 import {macroBar} from './macros.js';
+import {mealActions} from './meal-actions.js';
 
 const panel = () => $('#meal-panel');
 
@@ -11,6 +12,7 @@ export function showMeal(meal, {scroll = true} = {}) {
     node.hidden = false;
     node.dataset.mealId = meal.id;
     history.replaceState(null, '', `#meal/${meal.id}`);
+    document.dispatchEvent(new CustomEvent('meal:shown'));
     if (scroll) node.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
@@ -20,6 +22,7 @@ export function closeMeal() {
     node.replaceChildren();
     delete node.dataset.mealId;
     history.replaceState(null, '', location.pathname);
+    document.dispatchEvent(new CustomEvent('meal:shown'));
 }
 
 export const shownMealId = () => Number(panel().dataset.mealId) || null;
@@ -46,7 +49,7 @@ function renderMeal(meal) {
         current.healthTip ? el('aside', {class: 'tip'},
             el('span', {class: 'tip__icon', 'aria-hidden': 'true', text: '💡'}),
             el('p', {}, el('strong', {text: 'Conseil : '}), current.healthTip)) : null,
-        el('div', {class: 'meal__extra', id: 'meal-extra'}));
+        mealActions(meal));
 }
 
 function calorieNote(analysis) {
