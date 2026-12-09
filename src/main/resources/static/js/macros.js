@@ -14,7 +14,19 @@ export const MACROS = [
 export function macroParts(values) {
     const parts = MACROS.map((m) => ({...m, grams: values[m.key] ?? 0, kcal: (values[m.key] ?? 0) * m.factor}));
     const total = parts.reduce((sum, p) => sum + p.kcal, 0);
-    return parts.map((p) => ({...p, share: total ? (100 * p.kcal) / total : 0}));
+    const shares = roundToHundred(parts.map((p) => (total ? (100 * p.kcal) / total : 0)));
+    return parts.map((p, i) => ({...p, share: shares[i]}));
+}
+
+/** Rounds percentages so that they still add up to 100 (largest remainder method). */
+function roundToHundred(values) {
+    const floors = values.map(Math.floor);
+    const missing = Math.round(values.reduce((a, b) => a + b, 0)) - floors.reduce((a, b) => a + b, 0);
+    values.map((v, i) => ({i, rest: v - floors[i]}))
+        .sort((a, b) => b.rest - a.rest)
+        .slice(0, Math.max(0, missing))
+        .forEach(({i}) => floors[i]++);
+    return floors;
 }
 
 export function macroBar(values, {caption = 'Répartition des calories'} = {}) {

@@ -25,6 +25,29 @@
 </header>
 
 <main class="layout">
+    <section class="card dashboard" id="dashboard" aria-labelledby="dashboard-title">
+        <div class="section-head">
+            <h2 id="dashboard-title" class="card__title">Ma consommation</h2>
+            <div class="segmented" role="radiogroup" aria-label="Période" id="range-picker">
+                <button type="button" role="radio" aria-checked="true" data-days="7">7 jours</button>
+                <button type="button" role="radio" aria-checked="false" data-days="14">14 jours</button>
+                <button type="button" role="radio" aria-checked="false" data-days="30">30 jours</button>
+            </div>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <figure class="chart" id="daily-chart">
+            <figcaption class="chart__caption">
+                <span class="chart__title">Calories par jour</span>
+                <span class="muted small" id="chart-subtitle"></span>
+            </figcaption>
+            <div class="chart__plot" id="chart-plot"></div>
+            <details class="chart__table">
+                <summary>Voir les données</summary>
+                <div id="chart-table"></div>
+            </details>
+        </figure>
+    </section>
+
     <div class="workspace">
         <section class="card" id="upload-card" aria-labelledby="upload-title">
             <h2 id="upload-title" class="card__title">Analyser un plat</h2>
