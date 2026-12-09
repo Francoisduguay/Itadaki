@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Itadaki runtime data (H2 file database) ###
+data/
