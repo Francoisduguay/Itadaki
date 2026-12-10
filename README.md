@@ -114,6 +114,20 @@ calories) sur les photos de `src/main/resources/demo/photos`, puis enregistrées
 jour où la base est remplie. Pour repartir d'aujourd'hui (avant une démo, par exemple), arrêter l'application
 et supprimer `data/itadaki-demo.*`. On peut ensuite analyser de nouvelles photos normalement.
 
+### Tests
+
+```bash
+./mvnw test
+```
+
+Les tests utilisent une base H2 en mémoire et ne contactent pas Ollama : ils passent sans le modèle.
+
+| Test | Ce qu'il vérifie |
+|---|---|
+| `ItadakiApplicationTests` | le contexte Spring démarre (configuration, entités, contrôleurs) |
+| `CalorieCalculatorTest` | la formule de Mifflin-St Jeor (comparée à calculator.net), le minimum de calories selon le sexe, l'absence de plan de perte de poids quand le besoin est trop bas |
+| `GoalControllerTest` | l'API `/api/goal` : objectif par défaut, objectif manuel repris par les statistiques, valeurs hors limites refusées, plans proposés, plan choisi enregistré avec le profil, profils invalides refusés (MockMvc) |
+
 ## API REST
 
 | Méthode | Chemin | Rôle |
