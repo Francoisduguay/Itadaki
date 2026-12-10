@@ -261,7 +261,7 @@ Ce que le POC deviendrait pour une première version :
 Projet du cours Spring AI (EPITA, décembre 2026), équipe **absolutecinema** :
 
 - Francois Duguay ([Francoisduguay](https://github.com/Francoisduguay))
-- Jesy Crouvisier ([Jesy1711](https://github.com/Jesy1711))
+- Jesy Estone Crouvisier ([Jesy1711](https://github.com/Jesy1711))
 
 ## Crédits
 
